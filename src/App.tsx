@@ -12,7 +12,7 @@ import { DeploymentList }     from './pages/environments/DeploymentList'
 
 // Dependencies
 import { DependenciesList }   from './pages/dependencies/DependenciesList'
-import { DependenciesForm }   from './forms/DependenciesForm'
+//import { DependenciesForm }   from './forms/DependenciesForm'
 
 // Sources
 import { GitRepositoryList }  from './pages/sources/GitRepositoryList'
@@ -24,9 +24,9 @@ import { GitHubEventList }    from './pages/events/GitHubEventList'
 import { RouteList }          from './pages/networking/RouteList'
 import { DomainList }         from './pages/networking/DomainList'
 
-// Supply chain
-import { SupplyChainList }    from './pages/supplychain/SupplyChainList'
-import { GitHubWebhookList }  from './pages/supplychain/GitHubWebhookList'
+// // Supply chain
+// import { SupplyChainList }    from './pages/supplychain/SupplyChainList'
+// import { GitHubWebhookList }  from './pages/supplychain/GitHubWebhookList'
 
 // Create forms — existing
 import { EnvironmentForm }    from './forms/EnvironmentForm'
@@ -39,9 +39,9 @@ import { GitHubEventForm }    from './forms/GitHubEventForm'
 import { RouteForm }          from './forms/RouteForm'
 import { DomainForm }         from './forms/DomainForm'
 
-// Create forms — new
-import { SupplyChainForm }    from './forms/SupplyChainForm'
-import { GitHubWebhookForm }  from './forms/GitHubWebhookForm'
+// // Create forms — new
+// import { SupplyChainForm }    from './forms/SupplyChainForm'
+// import { GitHubWebhookForm }  from './forms/GitHubWebhookForm'
 
 export default function App() {
   return (
@@ -71,7 +71,7 @@ export default function App() {
 
           {/* Dependencies */}
           <Route path="/dependencies"         element={<DependenciesList />} />
-          <Route path="/dependencies/new"     element={<DependenciesForm />} />
+          {/* <Route path="/dependencies/new"     element={<DependenciesForm />} /> */}
           <Route path="/dependencies/:name"   element={<DependenciesList />} />
 
           {/* Sources */}
@@ -82,10 +82,10 @@ export default function App() {
           <Route path="/githubevents"         element={<GitHubEventList />} />
           <Route path="/githubevents/new"     element={<GitHubEventForm />} />
           {/* Supply chain */}
-          <Route path="/supplychains"         element={<SupplyChainList />} />
+          {/* <Route path="/supplychains"         element={<SupplyChainList />} />
           <Route path="/supplychains/new"     element={<SupplyChainForm />} />
           <Route path="/githubwebhooks"       element={<GitHubWebhookList />} />
-          <Route path="/githubwebhooks/new"   element={<GitHubWebhookForm />} />
+          <Route path="/githubwebhooks/new"   element={<GitHubWebhookForm />} /> */}
         </Routes>
       </Layout>
     </BrowserRouter>

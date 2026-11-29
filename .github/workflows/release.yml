@@ -36,8 +36,8 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          client-id: ${{ secrets.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_ID_PRIVATE_KEY }}
           owner: blanketops
           repositories: environments-ui
 
@@ -47,13 +47,10 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
 
-      # git-cliff is baked into the runner image (zenith-runner-toolchain),
-      # so the per-run download is gone.
       - name: git-cliff version
         run: git-cliff --version
 
-      # finalize-release.yml already generated and committed CHANGELOG.md
-      # to main before tagging -- this just gets onto that tip.
+     
       - name: Checkout main
         run: |
           git checkout main
@@ -92,16 +89,11 @@ jobs:
           \`${{ github.ref_name }}\`
           EOF
 
-      # The releaser (blanketops/environments-bots, as the Releaser App)
-      # attaches the tag and the published release to the Release issue,
-      # closes it and sets it to Done. It runs even when a step above
-      # failed: it then finds no published release, says so on the issue,
-      # and leaves it open.
       - name: Releaser complete
         if: always()
-        uses: blanketops/environments-bots/.github/actions/releaser@v0.0.7
+        uses: blanketops/environments-bots/.github/actions/releaser@v0.1.1
         with:
           command: complete
           release: ${{ github.ref_name }}
-          app-id: ${{ secrets.RELEASER_APP_ID }}
-          private-key: ${{ secrets.RELEASER_APP_PRIVATE_KEY }}
+          app-id: ${{ secrets.DEVELOPER_CLIENT_ID }}
+          private-key: ${{ secrets.DEVELOPER_APP_PRIVATE_KEY }}

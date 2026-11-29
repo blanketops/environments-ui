@@ -62,9 +62,6 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      # Reads package-lock.json against the advisory database; no install
-      # needed. npm audit exits non-zero when it finds anything, which is
-      # the report, not a failure of this job.
       - name: Run npm audit
         run: npm audit --json > npm-audit.json || true
 
@@ -135,14 +132,8 @@ jobs:
           severity: CRITICAL,HIGH,MEDIUM
           exit-code: "0"
           output: trivy-report.md
-          # The vulnerability DB lives on the runners' persistent cache volume
-          # and is reused across jobs. The action's own cache (actions/cache)
-          # would download and re-upload binary and DB through GitHub on
-          # every run, so it stays off.
           cache: "false"
           cache-dir: /var/cache/zenith/trivy
-          # trivy is baked into the runner image (zenith-runner-toolchain
-          # 1.0.11+), so setup-trivy's per-job download is skipped.
           skip-setup-trivy: "true"
 
       - name: Trivy Summary

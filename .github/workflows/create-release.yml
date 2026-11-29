@@ -18,12 +18,12 @@
 # no commit is made and none has to be signed. A rerun leaves an existing
 # branch and pull request as they are.
 #
+# Trigger scope:
+#   workflow_dispatch with optional `version` input
+#
 # Secrets required:
-#   DEVELOPER_APP_ID, DEVELOPER_APP_PRIVATE_KEY — the BlanketOps Environments
-#   Developer App (Contents and Pull requests write, Issues and organization
-#   Projects write)
+#   RELEASER_APP_ID, RELEASER_APP_PRIVATE_KEY — the Releaser App
 # =============================================================================
-
 name: Create Release
 
 on:
@@ -46,9 +46,7 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - name: Generate Developer App token
-        id: releaser-token
-        uses: actions/create-github-app-token@v3
+      - uses: blanketops/environments-bots/.github/actions/releaser@v0.0.7
         with:
           client-id: ${{ secrets.DEVELOPER_CLIENT_ID }}
           private-key: ${{ secrets.DEVELOPER_APP_PRIVATE_KEY }}

@@ -3,7 +3,7 @@
 // index.css reads the CSS variables those set, so no component knows which
 // skin is active.
 
-export type SkinId = 'tailadmin' | 'terminal'
+export type SkinId = 'blanketops' | 'tailadmin' | 'terminal'
 export type Mode = 'light' | 'dark'
 
 export interface Skin {
@@ -15,6 +15,12 @@ export interface Skin {
 }
 
 export const SKINS: readonly Skin[] = [
+  {
+    id: 'blanketops',
+    label: 'BlanketOps',
+    description: 'Charcoal dark, crimson & cyan — docs identity',
+    modes: ['dark'],
+  },
   {
     id: 'tailadmin',
     label: 'TailAdmin',
@@ -29,8 +35,8 @@ export const SKINS: readonly Skin[] = [
   },
 ]
 
-export const DEFAULT_SKIN: SkinId = 'tailadmin'
-export const DEFAULT_MODE: Mode = 'light'
+export const DEFAULT_SKIN: SkinId = 'blanketops'
+export const DEFAULT_MODE: Mode = 'dark'
 
 export const SKIN_KEY = 'blanketops.skin'
 export const MODE_KEY = 'blanketops.mode'

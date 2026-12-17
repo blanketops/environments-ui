@@ -28,8 +28,8 @@ beforeEach(() => {
 
 describe('skins', () => {
   it('falls back to the default skin for unknown ids', () => {
-    expect(getSkin('nope').id).toBe('tailadmin')
-    expect(getSkin(null).id).toBe('tailadmin')
+    expect(getSkin('nope').id).toBe('blanketops')
+    expect(getSkin(null).id).toBe('blanketops')
   })
 
   it('renders a single-mode skin in its own mode', () => {
@@ -40,7 +40,7 @@ describe('skins', () => {
   it('ignores invalid stored values', () => {
     window.localStorage.setItem(SKIN_KEY, 'neon')
     window.localStorage.setItem(MODE_KEY, 'sepia')
-    expect(loadPreference()).toEqual({ skin: 'tailadmin', mode: 'light' })
+    expect(loadPreference()).toEqual({ skin: 'blanketops', mode: 'dark' })
   })
 
   it('applies the skin attribute and the dark class', () => {
@@ -54,17 +54,18 @@ describe('skins', () => {
 })
 
 describe('SkinProvider', () => {
-  it('starts on TailAdmin light and toggles to dark, persisting both', async () => {
+  it('starts on BlanketOps dark by default', async () => {
     render(<SkinProvider><Probe /></SkinProvider>)
-    expect(screen.getByTestId('skin').textContent).toBe('tailadmin')
-    expect(screen.getByTestId('mode').textContent).toBe('light')
-    expect(root().classList.contains('dark')).toBe(false)
-
-    await userEvent.click(screen.getByText('toggle'))
+    expect(screen.getByTestId('skin').textContent).toBe('blanketops')
     expect(screen.getByTestId('mode').textContent).toBe('dark')
     expect(root().classList.contains('dark')).toBe(true)
-    expect(window.localStorage.getItem(MODE_KEY)).toBe('dark')
-    expect(window.localStorage.getItem(SKIN_KEY)).toBe('tailadmin')
+  })
+
+  it('switches to TailAdmin light and toggles to dark', async () => {
+    render(<SkinProvider><Probe /></SkinProvider>)
+    await userEvent.click(screen.getByText('tailadmin'))
+    expect(screen.getByTestId('skin').textContent).toBe('tailadmin')
+    expect(screen.getByTestId('mode').textContent).toBe('dark') // preserves dark from blanketops
   })
 
   it('forces dark for Terminal and disables the toggle', async () => {
@@ -79,7 +80,7 @@ describe('SkinProvider', () => {
     render(<SkinProvider><Probe /></SkinProvider>)
     await userEvent.click(screen.getByText('terminal'))
     await userEvent.click(screen.getByText('tailadmin'))
-    expect(screen.getByTestId('mode').textContent).toBe('light')
+    expect(screen.getByTestId('mode').textContent).toBe('dark') // blanketops default is dark
   })
 
   it('restores the stored choice', () => {

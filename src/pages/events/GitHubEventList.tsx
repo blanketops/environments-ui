@@ -2,6 +2,7 @@ import { useState, type FC } from 'react'
 import { useList } from '../../hooks/useResource'
 import { ResourceList } from '../../components/ResourceList'
 import { DetailDrawer } from '../../components/DetailDrawer'
+import { ResourcePageLayout } from '../../components/ResourcePageLayout'
 import type { CRStatus } from '../../types'
 
 const KIND = 'githubevents'
@@ -28,18 +29,20 @@ export const GitHubEventList: FC = () => {
   }
 
   return (
-    <>
-      <ResourceList
-        title="github event"
-        items={data?.items ?? []}
-        loading={loading}
-        error={error}
-        createPath="/githubevents/new"
-        selected={selected}
-        onSelect={setSelected}
-        getSubItems={getSubItems}
-      />
-      <DetailDrawer item={selected} onClose={() => setSelected(null)} onDelete={handleDelete} />
-    </>
+    <ResourcePageLayout
+      list={
+        <ResourceList
+          title="github event"
+          items={data?.items ?? []}
+          loading={loading}
+          error={error}
+          createPath="/githubevents/new"
+          selected={selected}
+          onSelect={setSelected}
+          getSubItems={getSubItems}
+        />
+      }
+      detail={selected && <DetailDrawer item={selected} onClose={() => setSelected(null)} onDelete={handleDelete} />}
+    />
   )
 }

@@ -127,9 +127,8 @@ export const Home: FC = () => (
         platform-level multi-tenant environment management for cloud-native applications
       </p>
       <div className="home-meta">
-        <span className="tag tag-blue">operator v0.1.0</span>
-        <span className="tag">cluster: kind-dev</span>
-        <span className="tag">ns: blanketops-system</span>
+        <span className="tag tag-blue">environments</span>
+        <span className="tag">ns: blanketops-environments</span>
       </div>
     </div>
 

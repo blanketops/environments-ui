@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useList } from '../../hooks/useResource'
 import { deleteResource } from '../../api/client'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { normalizePhase } from '../../types'
 import type { CRStatus } from '../../types'
 
 const KIND = 'builds'
@@ -80,10 +81,10 @@ function StepGraph({ phase }: { phase: string }) {
 
 // ── Status dot ────────────────────────────────────────────────────────────────
 function Dot({ phase }: { phase: string }) {
-  const p = phase.toLowerCase()
-  const cls = p === 'ready' || p === 'succeeded' ? 'dot-ready'
-            : p === 'running'                     ? 'dot-running'
-            : p === 'failed'                      ? 'dot-failed'
+  const p = normalizePhase(phase)
+  const cls = p === 'ready'   ? 'dot-ready'
+            : p === 'running' ? 'dot-running'
+            : p === 'failed'  ? 'dot-failed'
             : 'dot-pending'
   return <span className={`dot ${cls}`} />
 }
@@ -142,14 +143,12 @@ status:
       {/* ── Page header ── */}
       <div className="bl-head">
         <nav className="breadcrumb">
-          <Link to="/builds" className="bc-link">Builds</Link>
-          <span className="bc-sep">/</span>
-          <span>for-kaniko-app</span>
-        </nav>
-        <div className="bl-head-row">
-          <div>
-            <h1 className="bl-title">Builds</h1>
-            <p className="bl-sub">namespace: blanketops</p>
+            <Link to="/builds" className="bc-link">Builds</Link>
+          </nav>
+          <div className="bl-head-row">
+            <div>
+              <h1 className="bl-title">Builds</h1>
+              <p className="bl-sub">namespace: {items[0]?.namespace ?? 'blanketops-environments'}</p>
           </div>
           <div className="bl-actions">
             <div className="bl-search">

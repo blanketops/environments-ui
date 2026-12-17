@@ -62,6 +62,21 @@ export interface DeleteResponse {
 
 export type PatchBody = Record<string, unknown>
 
+/**
+ * normalizePhase maps the controller's prefixed phase strings
+ * (e.g. ENVIRONMENT_PHASE_PENDING, ENVIRONMENT_PHASE_READY) to
+ * the five CSS-safe tokens: ready | running | failed | pending | unknown.
+ */
+export function normalizePhase(raw: string): string {
+  if (!raw) return 'unknown'
+  const p = raw.toLowerCase().replace(/_/g, ' ')
+  if (p.includes('ready') || p.includes('succeeded') || p.includes('applied') || p.includes('complete')) return 'ready'
+  if (p.includes('running') || p.includes('progress') || p.includes('triggered') || p.includes('active')) return 'running'
+  if (p.includes('fail') || p.includes('error'))  return 'failed'
+  if (p.includes('pending') || p.includes('creating') || p.includes('waiting')) return 'pending'
+  return 'unknown'
+}
+
 export type Phase = 'Ready' | 'Running' | 'Pending' | 'Failed' | 'Unknown'
 
 export const ALL_KINDS = [

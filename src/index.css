@@ -349,16 +349,7 @@ body {
 .row-age   { font-size:11px; color:var(--text3); flex-shrink:0; font-family:var(--font-ui); }
 .row-chevron { color:var(--text3); font-size:13px; }
 
-/* ── Detail panel ── */
-.detail-panel {
-  position:absolute; top:0; right:0; bottom:0;
-  width:720px; max-width:95vw;
-  background:var(--bg1); border-left:1px solid var(--border);
-  display:flex; flex-direction:column;
-  z-index:20; transform:translateX(100%);
-  transition:transform .2s ease;
-}
-.detail-panel.open { transform:translateX(0); }
+/* ── Detail panel styles now live in the split-layout section above ── */
 .detail-hdr {
   padding:12px 14px; border-bottom:1px solid var(--border);
   display:flex; align-items:center; justify-content:space-between;
@@ -570,7 +561,89 @@ select.form-input  { appearance:none; cursor:pointer; }
 .rtc-kind { font-size:16px; font-weight:500; color:var(--text);  font-family:var(--font-ui); }
 .rtc-desc { font-size:13px;                  color:var(--text3); font-family:var(--font-ui); line-height:1.6; }
 
-/* ── Scrollbars ── */
+/* ── Resource page split layout ── */
+.rpl {
+  display: flex;
+  /* Cancel the .content 16px padding and fill edge-to-edge */
+  margin: -16px;
+  min-height: calc(100% + 32px);
+  align-items: stretch;
+  overflow: hidden;
+}
+.rpl-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  min-width: 0;
+}
+.rpl-detail {
+  width: 400px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  background: var(--bg1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fade-up .15s ease;
+}
+/* On narrow viewports collapse to full overlay */
+@media (max-width: 860px) {
+  .rpl--split .rpl-list { display: none; }
+  .rpl-detail { width: 100%; border-left: none; }
+}
+
+/* ── Detail panel (in-flow, inside rpl-detail) ── */
+.detail-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg1);
+}
+/* Remove the old absolute-overlay rules */
+
+/* ── Phase pills in card header ── */
+.phase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-family: var(--font-ui);
+}
+.phase-pill--running { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+.phase-pill--failed  { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red-line); }
+.phase-pill--ready   { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+
+/* ── List row phase accent ── */
+.list-row--ready.selected   { border-left-color: var(--green); }
+.list-row--running.selected { border-left-color: var(--amber); }
+.list-row--failed.selected  { border-left-color: var(--red); }
+.list-row--pending.selected { border-left-color: var(--text3); }
+
+/* Subtle left tint even when not selected */
+.list-row--running { background: color-mix(in srgb, var(--amber) 3%, transparent); }
+.list-row--failed  { background: color-mix(in srgb, var(--red)   3%, transparent); }
+
+/* Namespace chip in list row */
+.row-ns {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: var(--font-ui);
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* Chevron open state */
+.row-chevron--open {
+  transform: rotate(0deg);
+  color: var(--blue);
+}
+
+
 ::-webkit-scrollbar        { width:4px; height:4px; }
 ::-webkit-scrollbar-track  { background:transparent; }
 ::-webkit-scrollbar-thumb  { background:var(--border2); border-radius:2px; }

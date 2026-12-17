@@ -6,14 +6,14 @@ import type { CRStatus } from '../../types'
 const KIND = 'environments'
 
 function getSubItems(item: CRStatus) {
-  const spec = item.spec as Record<string, unknown> ?? {}
-  const envType    = String(spec.envType ?? (spec.contract as Record<string, unknown>)?.envType ?? '—')
-  const contract   = spec.contract as Record<string, unknown> ?? {}
-  const ss         = (spec.secretStore ?? contract.secretStore) as Record<string, unknown> | undefined
-  const storeName  = String(ss?.name ?? '—')
+  const spec    = item.spec as Record<string, unknown> ?? {}
+  const c       = (spec.contract ?? spec) as Record<string, unknown>
+  const envType = String(c.envType ?? '—')
+  const ss      = c.secretStore as Record<string, unknown> | undefined
+  const store   = ss?.name ? String(ss.name) : '—'
   return [
-    { value: envType,   variant: 'tag' as const },
-    { value: storeName, variant: 'text' as const },
+    { value: envType, variant: 'tag' as const },
+    { value: store,   variant: 'text' as const },
   ]
 }
 

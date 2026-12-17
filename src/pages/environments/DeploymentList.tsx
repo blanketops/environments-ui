@@ -6,12 +6,13 @@ import type { CRStatus } from '../../types'
 const KIND = 'deployments'
 
 function getSubItems(item: CRStatus) {
-  const spec   = item.spec as Record<string, unknown> ?? {}
-  const strat  = String(spec.strategy ?? '—')
-  const recon  = String(spec.reconciliationStrategy ?? 'kustomize')
+  const spec     = item.spec as Record<string, unknown> ?? {}
+  const c        = (spec.contract ?? spec) as Record<string, unknown>
+  const strategy = String(c.strategy ?? '—')
+  const su       = (c.serviceUnitRef as Record<string, unknown>)?.name
   return [
-    { value: strat, variant: 'tag' as const },
-    { value: recon, variant: 'text' as const },
+    { value: strategy,       variant: 'tag' as const },
+    { value: String(su ?? '—'), variant: 'text' as const },
   ]
 }
 

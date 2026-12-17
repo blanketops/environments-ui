@@ -7,11 +7,14 @@ const KIND = 'routes'
 
 function getSubItems(item: CRStatus) {
   const spec = item.spec as Record<string, unknown> ?? {}
-  const host = String(spec.host ?? '—')
-  const tls  = spec.tlsEnabled ? 'TLS' : 'no-TLS'
+  const c    = (spec.contract ?? spec) as Record<string, unknown>
+  const type = String(c.type ?? '—')
+  const host = String(c.host ?? '—')
+  const tls  = c.tls === true
   return [
-    { value: host, variant: 'text' as const },
-    { value: tls,  variant: 'tag' as const },
+    { value: type,          variant: 'tag' as const },
+    { value: host,          variant: 'text' as const },
+    { value: tls ? 'TLS' : 'no-TLS', variant: tls ? ('tag-green' as const) : ('text' as const) },
   ]
 }
 

@@ -7,14 +7,14 @@ const KIND = 'gitrepositories'
 
 function getSubItems(item: CRStatus) {
   const spec   = item.spec as Record<string, unknown> ?? {}
-  const owner  = String((spec.repository as Record<string, unknown>)?.owner ?? '')
-  const repo   = String((spec.repository as Record<string, unknown>)?.name ?? spec.url ?? '—')
-  const label  = owner ? `${owner}/${repo}` : repo
-  const events = (spec.webhooks as Record<string, unknown>)?.events
-  const evStr  = Array.isArray(events) ? (events as string[]).join(', ') : String(spec.branch ?? '—')
+  const c      = (spec.contract ?? spec) as Record<string, unknown>
+  const branch = String(c.branch ?? 'main')
+  const url    = String(c.url ?? '—')
+    .replace(/^https?:\/\/github\.com\//, '')
+    .replace(/\.git$/, '')
   return [
-    { value: label, variant: 'text' as const },
-    { value: evStr, variant: 'text' as const },
+    { value: branch, variant: 'tag' as const },
+    { value: url,    variant: 'text' as const },
   ]
 }
 

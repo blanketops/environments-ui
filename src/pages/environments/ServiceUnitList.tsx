@@ -6,14 +6,15 @@ import type { CRStatus } from '../../types'
 const KIND = 'serviceunits'
 
 function getSubItems(item: CRStatus) {
-  const spec     = item.spec as Record<string, unknown> ?? {}
-  const type     = String(spec.type ?? '—')
-  const appType  = String(spec.appType ?? '')
-  const stackType = String(spec.stackType ?? '')
-  const desc     = [appType, stackType].filter(Boolean).join(' · ') || '—'
+  const spec      = item.spec as Record<string, unknown> ?? {}
+  const c         = (spec.contract ?? spec) as Record<string, unknown>
+  const unitType  = String(c.type ?? '—')
+  const appType   = String(c.appType ?? '')
+  const stackType = String(c.stackType ?? '')
+  const desc      = [appType, stackType].filter(Boolean).join(' · ') || '—'
   return [
-    { value: type, variant: 'tag' as const },
-    { value: desc, variant: 'text' as const },
+    { value: unitType, variant: 'tag' as const },
+    { value: desc,     variant: 'text' as const },
   ]
 }
 

@@ -60,7 +60,7 @@ export const DetailDrawer: FC<Props> = ({ item, onClose, onDelete }) => {
 
   if (!item) return null
 
-  const specFields = flattenSpec(item.spec)
+  const specFields = flattenSpec((item.spec as Record<string, unknown>)?.contract ?? item.spec)
   const phaseLower = normalizePhase(item.phase)
   const isActive   = item.phase === 'Running' || item.phase === 'Failed'
 

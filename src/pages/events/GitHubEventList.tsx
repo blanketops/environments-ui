@@ -6,12 +6,13 @@ import type { CRStatus } from '../../types'
 const KIND = 'githubevents'
 
 function getSubItems(item: CRStatus) {
-  const spec    = item.spec as Record<string, unknown> ?? {}
-  const repoRef = String(spec.repository ?? spec.repositoryRef ?? '—')
-  const evType  = String(spec.eventType ?? (Array.isArray(spec.events) ? (spec.events as string[])[0] : '—'))
+  const spec = item.spec as Record<string, unknown> ?? {}
+  const c    = (spec.contract ?? spec) as Record<string, unknown>
+  const type = String(c.type ?? '—')
+  const repo = String(c.repository ?? '—')
   return [
-    { value: repoRef, variant: 'text' as const },
-    { value: evType,  variant: 'tag' as const },
+    { value: type, variant: 'tag' as const },
+    { value: repo, variant: 'text' as const },
   ]
 }
 

@@ -6,12 +6,15 @@ import type { CRStatus } from '../../types'
 const KIND = 'packages'
 
 function getSubItems(item: CRStatus) {
-  const spec    = item.spec as Record<string, unknown> ?? {}
-  const version = String(spec.packageVersion ?? spec.version ?? '—')
-  const strat   = String((spec.stateRepo as Record<string, unknown>)?.strategy ?? spec.strategy ?? 'kustomize')
+  const spec = item.spec as Record<string, unknown> ?? {}
+  const c    = (spec.contract ?? spec) as Record<string, unknown>
+  const path = String(c.kustomizePath ?? '—')
+  const repo = String(c.stateRepo ?? '—')
+    .replace(/^https?:\/\/github\.com\//, '')
+    .replace(/\.git$/, '')
   return [
-    { value: version, variant: 'tag' as const },
-    { value: strat,   variant: 'text' as const },
+    { value: path, variant: 'tag' as const },
+    { value: repo, variant: 'text' as const },
   ]
 }
 

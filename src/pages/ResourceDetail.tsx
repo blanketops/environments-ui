@@ -108,7 +108,7 @@ export const ResourceDetail: FC<Props> = ({ kind }) => {
   )
 
   const phase       = normalizePhase(data.phase)
-  const specFields  = flattenSpec(data.spec)
+  const specFields  = flattenSpec((data.spec as Record<string, unknown>)?.contract ?? data.spec)
   const yamlObj     = {
     apiVersion: KIND_GROUP[kind as Kind] ?? 'environments.blanketops.dev/v1alpha1',
     kind:       KIND_SINGULAR[kind as Kind] ?? kind,

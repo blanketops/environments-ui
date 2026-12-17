@@ -6,14 +6,15 @@ import type { CRStatus } from '../../types'
 const KIND = 'domains'
 
 function getSubItems(item: CRStatus) {
-  const spec  = item.spec as Record<string, unknown> ?? {}
-  const host  = String(spec.host ?? '—')
-  const strat = String(spec.tlsStrategy ?? '—')
-  const mtls  = (spec.mtls as Record<string, unknown>)?.enforced ? 'mTLS' : null
+  const spec    = item.spec as Record<string, unknown> ?? {}
+  const c       = (spec.contract ?? spec) as Record<string, unknown>
+  const domain    = String(c.domain ?? '—')
+  const issuer    = String(c.issuer ?? '—')
+  const challenge = String(c.challengeType ?? '—')
   return [
-    { value: host,  variant: 'text' as const },
-    { value: strat, variant: 'tag' as const },
-    ...(mtls ? [{ value: mtls, variant: 'tag-purple' as const }] : []),
+    { value: challenge, variant: 'tag' as const },
+    { value: domain,    variant: 'text' as const },
+    { value: issuer,    variant: 'text' as const },
   ]
 }
 

@@ -7,42 +7,48 @@
    <html data-skin="…"> and dark mode with the `dark` class (src/skins).
    ════════════════════════════════════════════════════════════════════════ */
 
-/* ── BlanketOps — primary brand identity matching environments-docs.
-   Charcoal dark, crimson primary (#ef4444), cyan signal (#22d3ee).
+/* ── BlanketOps — exact docs identity.
+   Primary: crimson #ef4444 (docs --ifm-color-primary, applied to ALL interactive states).
+   Signal:  cyan #22d3ee (docs --blanketops-signal, decorative borders/indicators only).
+   Backgrounds: Docusaurus dark defaults — NOT pure black.
    This is the default skin (:root fallback). */
 :root,
 [data-skin="blanketops"] {
-  --bg:     #0f0f12;        /* hero/page bg — matches docs gradient start */
-  --bg1:    #15161c;        /* card surface — exact docs featureCard bg */
-  --bg2:    #1b1b1d;        /* raised surface — Docusaurus dark bg */
-  --bg3:    #242526;        /* input/hover bg — Docusaurus dark surface */
-  --chrome: #111827;        /* sidebar + topbar — matches docs hero gradient end */
-  --border:  rgba(34,211,238,.08);   /* #22d3ee14 — exact docs card border */
-  --border2: rgba(34,211,238,.35);   /* #22d3ee59 — highlighted card border */
+  --bg:     #1b1b1d;        /* Docusaurus dark --ifm-background-color (not black) */
+  --bg1:    #242526;        /* Docusaurus dark --ifm-background-surface-color */
+  --bg2:    #2d2d30;        /* slightly elevated surface */
+  --bg3:    #3a3a3d;        /* inputs, hover backgrounds */
+  --chrome: #111827;        /* topbar/sidebar — docs hero gradient end */
+  --border:  rgba(34,211,238,.08);    /* docs .theme-code-block border */
+  --border2: rgba(34,211,238,.22);
   --text:  #e3e3e3;         /* Docusaurus dark --ifm-color-content */
   --text2: #9ca3af;
   --text3: #6b7280;
-  --green:     #10d9a0; --green-bg:  rgba(16,217,160,.10);
+  /* Status semantics — keep distinct */
+  --green:     #22c55e; --green-bg:  rgba(34,197,94,.12);
   --amber:     #f59e0b; --amber-bg:  rgba(245,158,11,.12);
-  --red:       #ef4444; --red-bg:    rgba(239,68,68,.12);
-  --blue:      #22d3ee; --blue-bg:   rgba(34,211,238,.10);
+  --red:       #f87171; --red-bg:    rgba(248,113,113,.12);
   --purple:    #a78bfa; --purple-bg: rgba(167,139,250,.12);
+  /* KEY: crimson IS the primary interactive colour, same as docs --ifm-color-primary.
+     Every CSS rule that uses --blue (selected rows, active tabs, badges, links) will
+     render crimson — matching how the docs applies #ef4444 to all interactive states. */
+  --blue:   #ef4444; --blue-bg:   rgba(239,68,68,.10);
   --accent: #ef4444; --accent-hover: #dc2626; --on-accent: #ffffff;
-  --hover: rgba(34,211,238,.04);
-  --tint:  rgba(34,211,238,.02);
-  --sel:   rgba(34,211,238,.12);     /* #22d3ee1f — docs highlighted card bg start */
+  --hover: rgba(239,68,68,.04);
+  --tint:  rgba(239,68,68,.02);
+  --sel:   rgba(239,68,68,.10);
   --scrim: rgba(0,0,0,.65);
   --font: 'Inter', system-ui, -apple-system, sans-serif;
   --mono: 'JetBrains Mono','Fira Code','IBM Plex Mono', monospace;
   --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
   --radius-lg: 8px; --radius-md: 6px; --radius-sm: 4px;
-  --shadow: none;
-  --shadow-pop: 0 0 30px rgba(34,211,238,.08), 0 10px 40px rgba(0,0,0,.60);
+  --shadow: 0 1px 3px rgba(0,0,0,.3);
+  --shadow-pop: 0 8px 24px rgba(0,0,0,.45);
   --title-transform: none;
   --label-transform: none;
   --sidebar-w: 220px; --sidebar-w-collapsed: 56px;
   --topbar-h: 52px;
-  --dot-grid: rgba(34,211,238,.03);
+  --dot-grid: rgba(34,211,238,.025);
 }
 
 /* Terminal — dense dark, IBM Plex Mono */
@@ -1149,80 +1155,47 @@ select.form-input  { appearance:none; cursor:pointer; }
 [data-skin="blanketops"] body {
   font-size: 15px;
 }
-/* Cards match docs featureCard: #15161c bg, 1px solid #22d3ee14 border */
+/* Cards: Docusaurus surface #242526 on page #1b1b1d — clear differentiation */
 [data-skin="blanketops"] .card {
-  background: #15161c;
-  border: 1px solid rgba(34,211,238,.08);
-  box-shadow: none;
+  background: #242526;
+  border: 1px solid rgba(34,211,238,.08);  /* docs code-block border */
+  box-shadow: 0 1px 3px rgba(0,0,0,.3);
   transition: border-color .15s, box-shadow .15s;
 }
-/* Hover: featureCardHighlight — cyan glow */
 [data-skin="blanketops"] .card:hover {
-  border-color: rgba(34,211,238,.35);
-  box-shadow: 0 0 30px rgba(34,211,238,.08);
+  border-color: rgba(239,68,68,.22);
+  box-shadow: 0 4px 12px rgba(0,0,0,.35);
 }
-/* Crimson active nav — same as button--primary */
+/* Active nav: crimson — same as docs --ifm-color-primary on active links */
 [data-skin="blanketops"] .nav-item.active {
   border-left-color: #ef4444;
-  color: #f9fafb;
-  background: rgba(239,68,68,.08);
+  color: #fff;
+  background: rgba(239,68,68,.10);
 }
 [data-skin="blanketops"] .nav-item.active i { color: #ef4444; }
-/* Signal cyan for the indeterminate bar — matches docs section-divider gradient */
+/* Topbar: docs hero gradient — not flat black */
+[data-skin="blanketops"] .topbar {
+  background: linear-gradient(135deg, #0f0f12 0%, #111827 100%);
+  border-bottom: 1px solid rgba(34,211,238,.15);
+}
+/* Sidebar: slightly darker than page, docs footer-level dark */
+[data-skin="blanketops"] .sidebar {
+  background: linear-gradient(to bottom, #111827, #0b0b0f);
+  border-right: 1px solid rgba(34,211,238,.08);
+}
+/* Signal cyan for the topbar progress bar — docs section-divider exact gradient */
 [data-skin="blanketops"] .tbar-fill--active {
   background: linear-gradient(90deg, transparent, #22d3ee, transparent);
 }
 [data-skin="blanketops"] .tbar-fill--warn {
   background: linear-gradient(90deg, transparent, #ef4444, transparent);
 }
-/* Live dot = cyan signal */
+/* Live dot: cyan signal (docs --blanketops-signal) */
 [data-skin="blanketops"] .watching-dot--live { background: #22d3ee; }
 [data-skin="blanketops"] .watching-dot--live::before { background: #22d3ee; }
-/* Logo em = crimson */
+/* Logo: crimson em = brand red */
 [data-skin="blanketops"] .logo-name em { color: #ef4444; }
-/* Topbar: docs hero gradient */
-[data-skin="blanketops"] .topbar {
-  border-bottom: 1px solid rgba(34,211,238,.08);
-  background: linear-gradient(to right, #111827, #0f1621);
-}
-/* Sidebar: dark gradient, cyan border */
-[data-skin="blanketops"] .sidebar {
-  background: linear-gradient(to bottom, #111827, #0f0f12);
-  border-right: 1px solid rgba(34,211,238,.08);
-}
-/* Detail overlay: dark + subtle cyan border */
-[data-skin="blanketops"] .detail-panel {
-  background: #15161c;
-  border-left: 1px solid rgba(34,211,238,.12);
-  box-shadow: -4px 0 32px rgba(0,0,0,.55), 0 0 60px rgba(34,211,238,.04);
-}
-/* Selected row: subtle crimson tint, crimson left bar */
-[data-skin="blanketops"] .list-row.selected,
-[data-skin="blanketops"] .list-row--ready.selected,
-[data-skin="blanketops"] .list-row--running.selected,
-[data-skin="blanketops"] .list-row--failed.selected,
-[data-skin="blanketops"] .list-row--pending.selected {
-  background: rgba(239,68,68,.06);
-  border-left-color: #ef4444;
-}
-/* Phase count pill label */
-[data-skin="blanketops"] .total-badge {
-  background: rgba(34,211,238,.08);
-  color: #22d3ee;
-  border-color: rgba(34,211,238,.22);
-}
-/* Home hero: exact docs gradient + cyan border bottom */
-[data-skin="blanketops"] .home-hero {
-  background: linear-gradient(135deg, #0f0f12, #111827);
-  border-bottom: 1px solid rgba(34,211,238,.15);
-  padding: 24px 0 28px;
-}
-[data-skin="blanketops"] .home-wordmark { letter-spacing: -.03em; }
-/* Cyan for active tab indicators */
-[data-skin="blanketops"] .det-bc-link:hover { color: #22d3ee; }
-[data-skin="blanketops"] .det-tab--on { color: #22d3ee; border-bottom-color: #22d3ee; }
-[data-skin="blanketops"] .dtab.active  { color: #22d3ee; border-bottom-color: #22d3ee; }
-/* Buttons: crimson primary */
+/* Primary buttons: docs .button--primary exact */
 [data-skin="blanketops"] .btn-primary {
   background: #ef4444;
   border-color: #ef4444;
@@ -1232,10 +1205,28 @@ select.form-input  { appearance:none; cursor:pointer; }
   background: #dc2626;
   border-color: #dc2626;
 }
-/* Code blocks: docs theme-code-block border */
+/* Code blocks: docs .theme-code-block border */
 [data-skin="blanketops"] .yaml-block {
+  background: #0f0f12;
   border-color: rgba(34,211,238,.08);
 }
+/* Home hero: exact docs .hero */
+[data-skin="blanketops"] .home-hero {
+  background: linear-gradient(135deg, #0f0f12 0%, #111827 100%);
+  border-bottom: 1px solid rgba(34,211,238,.15);
+  padding: 24px 0 28px;
+}
+[data-skin="blanketops"] .home-wordmark { letter-spacing: -.03em; }
+/* Detail panel overlay */
+[data-skin="blanketops"] .detail-panel {
+  background: #242526;
+  border-left: 1px solid rgba(34,211,238,.12);
+  box-shadow: -4px 0 24px rgba(0,0,0,.45);
+}
+/* Tabs: crimson underline when active (matches docs primary link color) */
+[data-skin="blanketops"] .det-tab--on { color: #ef4444; border-bottom-color: #ef4444; }
+[data-skin="blanketops"] .dtab.active  { color: #ef4444; border-bottom-color: #ef4444; }
+[data-skin="blanketops"] .det-bc-link:hover { color: #22d3ee; }
 
 /* ── Scrollbars ── */
 [data-skin="tailadmin"] ::-webkit-scrollbar { width:6px; height:6px; }

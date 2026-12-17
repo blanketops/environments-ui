@@ -54,15 +54,15 @@
   --chrome: #000000;
   --border:  #2a2a2a;
   --border2: #333333;
-  --text:  #e4ecff;
-  --text2: #8fa3cc;
-  --text3: #4d6080;
-  --green:     #34d399; --green-bg:  #061a0e;
-  --amber:     #fbbf24; --amber-bg:  #1a1200;
-  --red:       #f87171; --red-bg:    #1a0808;
-  --blue:      #3d7fff; --blue-bg:   #091630;
-  --purple:    #a78bfa; --purple-bg: #140a2a;
-  --accent: #3d7fff; --accent-hover: #2255cc; --on-accent: #ffffff;
+  --text:  #f0f0f0;
+  --text2: #9ca3af;
+  --text3: #6b7280;
+  --green:     #34d399; --green-bg:  rgba(52,211,153,.12);
+  --amber:     #fbbf24; --amber-bg:  rgba(251,191,36,.12);
+  --red:       #f87171; --red-bg:    rgba(248,113,113,.12);
+  --blue:      #ef4444; --blue-bg:   rgba(239,68,68,.12);
+  --purple:    #a78bfa; --purple-bg: rgba(167,139,250,.12);
+  --accent: #ef4444; --accent-hover: #dc2626; --on-accent: #ffffff;
   --hover: var(--hover);
   --tint:  var(--tint);
   --sel:   var(--sel);
@@ -114,13 +114,13 @@
 }
 
 [data-skin="tailadmin"].dark {
-  --bg:  #101828;             /* gray-900 */
-  --bg1: #171f2f;             /* white/3 over gray-900 */
-  --bg2: #101828;
-  --bg3: #1d2939;             /* gray-800 */
-  --chrome: #101828;
-  --border:  #1d2939;         /* gray-800 */
-  --border2: #344054;         /* gray-700 */
+  --bg:  #000000;
+  --bg1: #0f0f0f;
+  --bg2: #000000;
+  --bg3: #161616;
+  --chrome: #000000;
+  --border:  #2a2a2a;
+  --border2: #333333;
   --text:  rgba(255,255,255,.9);
   --text2: #98a2b3;           /* gray-400 */
   --text3: #667085;           /* gray-500 */

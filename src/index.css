@@ -349,7 +349,24 @@ body {
 .row-age   { font-size:11px; color:var(--text3); flex-shrink:0; font-family:var(--font-ui); }
 .row-chevron { color:var(--text3); font-size:13px; }
 
-/* ── Detail panel styles now live in the split-layout section above ── */
+/* ── Detail panel (overlay — slides in from right, on top of the list) ── */
+.detail-panel {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 540px; max-width: 92vw;
+  background: var(--bg1);
+  border-left: 1px solid var(--border);
+  box-shadow: -6px 0 28px rgba(0,0,0,.18);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  animation: slide-in-right .18s ease;
+}
+@keyframes slide-in-right {
+  from { transform: translateX(60px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
 .detail-hdr {
   padding:12px 14px; border-bottom:1px solid var(--border);
   display:flex; align-items:center; justify-content:space-between;

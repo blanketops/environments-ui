@@ -18,7 +18,7 @@ export const SKINS: readonly Skin[] = [
   {
     id: 'blanketops',
     label: 'BlanketOps',
-    description: 'Charcoal dark, crimson & cyan — docs identity',
+    description: 'Charcoal black, crimson & cyan signal',
     modes: ['dark'],
   },
   {

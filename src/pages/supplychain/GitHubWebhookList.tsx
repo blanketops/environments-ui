@@ -30,14 +30,13 @@ export const GitHubWebhookList: FC = () => {
   return (
     <>
       <ResourceList
+          kind="supplychains"
         title="github webhook"
         items={data?.items ?? []}
         loading={loading}
         error={error}
         createPath="/githubwebhooks/new"
-        selected={selected}
-        onSelect={setSelected}
-        getSubItems={getSubItems}
+                        getSubItems={getSubItems}
       />
       <DetailDrawer item={selected} onClose={() => setSelected(null)} onDelete={handleDelete} />
     </>

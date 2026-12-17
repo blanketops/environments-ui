@@ -1,7 +1,6 @@
-import { useState, type FC } from 'react'
+import { type FC } from 'react'
 import { useList } from '../../hooks/useResource'
 import { ResourceList } from '../../components/ResourceList'
-import { DetailDrawer } from '../../components/DetailDrawer'
 import type { CRStatus } from '../../types'
 
 const KIND = 'environments'
@@ -19,29 +18,17 @@ function getSubItems(item: CRStatus) {
 }
 
 export const EnvironmentList: FC = () => {
-  const { data, loading, error, refetch } = useList(KIND)
-  const [selected, setSelected] = useState<CRStatus | null>(null)
-
-  const handleDelete = async (name: string) => {
-    const { deleteResource } = await import('../../api/client')
-    await deleteResource(KIND, 'blanketops-environments', name)
-    setSelected(null)
-    refetch()
-  }
+  const { data, loading, error } = useList(KIND)
 
   return (
-    <>
-      <ResourceList
-        title="environment"
-        items={data?.items ?? []}
-        loading={loading}
-        error={error}
-        createPath="/environments/new"
-        selected={selected}
-        onSelect={setSelected}
-        getSubItems={getSubItems}
-      />
-      <DetailDrawer item={selected} onClose={() => setSelected(null)} onDelete={handleDelete} />
-    </>
+    <ResourceList
+      kind="environments"
+      title="environment"
+      items={data?.items ?? []}
+      loading={loading}
+      error={error}
+      createPath="/environments/new"
+      getSubItems={getSubItems}
+    />
   )
 }

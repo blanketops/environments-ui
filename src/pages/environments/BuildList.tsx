@@ -111,11 +111,6 @@ export const BuildList: FC = () => {
   const ready    = items.filter(b => ['ready','succeeded'].includes(b.phase.toLowerCase())).length
   const failed   = items.filter(b => b.phase.toLowerCase() === 'failed').length
 
-  const handleSelect = (item: CRStatus) => {
-    setSelected(item)
-    setActiveTab('spec')
-  }
-
   const handleDelete = async () => {
     if (!selected) return
     try {
@@ -226,7 +221,7 @@ status:
             <div
               key={item.name}
               className={`bl-tr${isSel ? ' bl-tr--sel' : ''}`}
-              onClick={() => handleSelect(item)}
+              onClick={() => nav(`/builds/${item.namespace}/${item.name}`)}
             >
               <div className="bl-td bl-td--center"><Dot phase={item.phase} /></div>
               <div>

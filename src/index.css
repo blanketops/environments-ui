@@ -1056,6 +1056,58 @@ select.form-input  { appearance:none; cursor:pointer; }
 [data-skin="tailadmin"] .bl-det-body { background:transparent; }
 [data-skin="tailadmin"] .bl-fields, [data-skin="tailadmin"] .bl-yaml, [data-skin="tailadmin"] .bl-conds { padding:20px 24px; }
 
+/* ── Resource detail page ── */
+.det-page     { max-width: 860px; margin: 0 auto; }
+.det-breadcrumb {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 16px; font-family: var(--font-ui);
+}
+.det-bc-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; color: var(--text2); text-decoration: none;
+  transition: color .1s;
+}
+.det-bc-link:hover { color: var(--blue); }
+.det-bc-sep  { font-size: 12px; color: var(--text3); }
+.det-bc-cur  { font-size: 12px; color: var(--text3); font-family: var(--font-ui); }
+.det-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.det-hdr-left  { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.det-hdr-actions { display: flex; gap: 8px; }
+.det-dot   { width: 10px; height: 10px; }
+.det-title {
+  font-size: 20px; font-weight: 500; font-family: var(--font-ui);
+  color: var(--text); letter-spacing: -.01em;
+}
+.det-ns {
+  font-size: 11px; color: var(--text3); font-family: var(--font-ui);
+  padding: 2px 7px; border-radius: 4px;
+  background: var(--bg3); border: 1px solid var(--border);
+}
+.det-tabs {
+  display: flex; gap: 2px; border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.det-tab {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 8px 14px; font-size: 12px; cursor: pointer;
+  color: var(--text2); border-bottom: 2px solid transparent;
+  margin-bottom: -1px; background: none; border-top: none;
+  border-left: none; border-right: none;
+  font-family: var(--font-ui); transition: color .1s;
+}
+.det-tab:hover    { color: var(--text); }
+.det-tab--on { color: var(--blue); border-bottom-color: var(--blue); font-weight: 500; }
+.det-tab-badge {
+  font-size: 10px; padding: 1px 5px; border-radius: 10px;
+  background: var(--blue-bg); color: var(--blue);
+  border: 1px solid var(--blue-line); font-family: var(--font-ui);
+}
+.det-body   { }
+.det-fields { }
+
 /* Scrollbars */
 [data-skin="tailadmin"] ::-webkit-scrollbar { width:6px; height:6px; }
 [data-skin="tailadmin"] ::-webkit-scrollbar-thumb { background:var(--border); border-radius:999px; }

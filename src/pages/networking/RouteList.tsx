@@ -1,7 +1,6 @@
-import { useState, type FC } from 'react'
+import { type FC } from 'react'
 import { useList } from '../../hooks/useResource'
 import { ResourceList } from '../../components/ResourceList'
-import { DetailDrawer } from '../../components/DetailDrawer'
 import type { CRStatus } from '../../types'
 
 const KIND = 'routes'
@@ -17,29 +16,17 @@ function getSubItems(item: CRStatus) {
 }
 
 export const RouteList: FC = () => {
-  const { data, loading, error, refetch } = useList(KIND)
-  const [selected, setSelected] = useState<CRStatus | null>(null)
-
-  const handleDelete = async (name: string) => {
-    const { deleteResource } = await import('../../api/client')
-    await deleteResource(KIND, 'tenant-a', name)
-    setSelected(null)
-    refetch()
-  }
+  const { data, loading, error } = useList(KIND)
 
   return (
-    <>
-      <ResourceList
-        title="route"
-        items={data?.items ?? []}
-        loading={loading}
-        error={error}
-        createPath="/routes/new"
-        selected={selected}
-        onSelect={setSelected}
-        getSubItems={getSubItems}
-      />
-      <DetailDrawer item={selected} onClose={() => setSelected(null)} onDelete={handleDelete} />
-    </>
+    <ResourceList
+      kind="routes"
+      title="route"
+      items={data?.items ?? []}
+      loading={loading}
+      error={error}
+      createPath="/routes/new"
+      getSubItems={getSubItems}
+    />
   )
 }

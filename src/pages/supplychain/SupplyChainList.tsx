@@ -34,14 +34,13 @@ export const SupplyChainList: FC = () => {
   return (
     <>
       <ResourceList
+          kind="supplychains"
         title="supply chain"
         items={data?.items ?? []}
         loading={loading}
         error={error}
         createPath="/supplychains/new"
-        selected={selected}
-        onSelect={setSelected}
-        getSubItems={getSubItems}
+                        getSubItems={getSubItems}
       />
       <DetailDrawer item={selected} onClose={() => setSelected(null)} onDelete={handleDelete} />
     </>

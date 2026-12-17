@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { CRStatus } from '../types'
 import { normalizePhase } from '../types'
 
@@ -21,13 +21,12 @@ export interface SubItem {
 }
 
 interface Props {
+  kind: string
   title: string
   items: CRStatus[]
   loading?: boolean
   error?: string | null
   createPath?: string
-  selected: CRStatus | null
-  onSelect: (item: CRStatus | null) => void
   getSubItems?: (item: CRStatus) => SubItem[]
 }
 
@@ -69,8 +68,9 @@ function phaseCounts(items: CRStatus[]) {
 }
 
 export const ResourceList: FC<Props> = ({
-  title, items, loading, error, createPath, selected, onSelect, getSubItems,
+  kind, title, items, loading, error, createPath, getSubItems,
 }) => {
+  const nav = useNavigate()
   if (loading && items.length === 0) return (
     <div className="card">
       <div className="card-hdr"><span className="card-title">{title}s</span></div>
@@ -128,7 +128,6 @@ export const ResourceList: FC<Props> = ({
         </div>
       ) : (
         items.map(item => {
-          const isSel  = selected?.name === item.name && selected?.namespace === item.namespace
           const phase  = normalizePhase(item.phase)
           const sub    = getSubItems?.(item) ?? []
           const labels = getEnvLabelChips(item.labels)
@@ -138,11 +137,11 @@ export const ResourceList: FC<Props> = ({
           return (
             <div
               key={`${item.namespace}/${item.name}`}
-              className={`list-row list-row--${phase}${isSel ? ' selected' : ''}`}
-              onClick={() => onSelect(isSel ? null : item)}
+              className={`list-row list-row--${phase}`}
+              onClick={() => nav(`/${kind}/${item.namespace}/${item.name}`)}
               role="button"
               tabIndex={0}
-              onKeyDown={e => e.key === 'Enter' && onSelect(isSel ? null : item)}
+              onKeyDown={e => e.key === 'Enter' && nav(`/${kind}/${item.namespace}/${item.name}`)}
             >
               <span className={`dot dot-${phase}`} />
               <div className="row-main">
@@ -154,7 +153,7 @@ export const ResourceList: FC<Props> = ({
               </div>
               <span className="row-age">{age}</span>
               <span className={`badge badge-${phase}`}>{phase}</span>
-              <i className={`ti ${isSel ? 'ti-chevron-down' : 'ti-chevron-right'} row-chevron${isSel ? ' row-chevron--open' : ''}`} />
+              <i className="ti ti-chevron-right row-chevron" />
             </div>
           )
         })

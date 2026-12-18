@@ -27,9 +27,9 @@ html[data-skin="blanketops"] {
   --blue:      #ef4444; --blue-bg:   rgba(239,68,68,.12);
   --purple:    #a78bfa; --purple-bg: rgba(167,139,250,.12);
   --accent: #ef4444; --accent-hover: #dc2626; --on-accent: #ffffff;
-  --hover: rgba(255,255,255,.05);
-  --tint:  rgba(255,255,255,.02);
-  --sel:   rgba(239,68,68,.12);
+  --hover: rgba(255,255,255,.06);
+  --tint:  rgba(255,255,255,.03);
+  --sel:   rgba(239,68,68,.18);
   --scrim: rgba(0,0,0,.8);
   --font: 'Inter', system-ui, -apple-system, sans-serif;
   --mono: 'JetBrains Mono','Fira Code','IBM Plex Mono', monospace;
@@ -41,6 +41,7 @@ html[data-skin="blanketops"] {
   --label-transform: none;
   --sidebar-w: 220px; --sidebar-w-collapsed: 56px;
   --topbar-h: 52px;
+  --topbar-accent: rgba(239,68,68,.5);
   --dot-grid: transparent;
 }
 
@@ -241,6 +242,7 @@ body {
   height:var(--topbar-h); padding:0 20px;
   background:var(--chrome);
   border-bottom:1px solid var(--border);
+  border-bottom-color: var(--topbar-accent, var(--border));
   flex-shrink:0; position:relative; z-index:30;
 }
 .topbar-left  { display:flex; align-items:center; gap:10px; min-width:0; }

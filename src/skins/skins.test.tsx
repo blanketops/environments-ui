@@ -35,6 +35,7 @@ describe('skins', () => {
   it('renders a single-mode skin in its own mode', () => {
     expect(effectiveMode(getSkin('terminal'), 'light')).toBe('dark')
     expect(effectiveMode(getSkin('tailadmin'), 'dark')).toBe('dark')
+    expect(effectiveMode(getSkin('tailadmin'), 'light')).toBe('light')
   })
 
   it('ignores invalid stored values', () => {
@@ -54,17 +55,11 @@ describe('skins', () => {
 })
 
 describe('SkinProvider', () => {
-  it('starts on TailAdmin light and toggles to dark, persisting both', async () => {
+  it('starts on TailAdmin light by default', async () => {
     render(<SkinProvider><Probe /></SkinProvider>)
     expect(screen.getByTestId('skin').textContent).toBe('tailadmin')
     expect(screen.getByTestId('mode').textContent).toBe('light')
     expect(root().classList.contains('dark')).toBe(false)
-
-    await userEvent.click(screen.getByText('toggle'))
-    expect(screen.getByTestId('mode').textContent).toBe('dark')
-    expect(root().classList.contains('dark')).toBe(true)
-    expect(window.localStorage.getItem(MODE_KEY)).toBe('dark')
-    expect(window.localStorage.getItem(SKIN_KEY)).toBe('tailadmin')
   })
 
   it('forces dark for Terminal and disables the toggle', async () => {

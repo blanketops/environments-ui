@@ -26,6 +26,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.suo
+*.mjs
+*.js
+
 *.ntvs*
 *.njsproj
 *.sln

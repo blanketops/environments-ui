@@ -2,6 +2,7 @@ import type { FC } from 'react'
 import { Link } from 'react-router-dom'
 import { useList } from '../hooks/useResource'
 import type { Kind } from '../types'
+import { normalizePhase } from '../types'
 
 // ── Health ────────────────────────────────────────────────────────────────────
 
@@ -21,10 +22,13 @@ const HEALTH_KINDS: HealthKind[] = [
 function HealthCard({ kind, icon, label }: HealthKind) {
   const { data, loading } = useList(kind)
   const items = data?.items ?? []
-  const ready   = items.filter(i => i.phase === 'Ready').length
-  const running = items.filter(i => i.phase === 'Running').length
-  const failed  = items.filter(i => i.phase === 'Failed').length
-  const pending = items.filter(i => i.phase === 'Pending').length
+  
+  // Use normalizePhase for consistent phase matching
+  const getPhase = (item: typeof items[0]) => normalizePhase(item.phase)
+  const ready   = items.filter(i => getPhase(i) === 'ready').length
+  const running = items.filter(i => getPhase(i) === 'running').length
+  const failed  = items.filter(i => getPhase(i) === 'failed').length
+  const pending = items.filter(i => getPhase(i) === 'pending').length
   const total   = items.length
 
   if (loading) return (
@@ -61,73 +65,114 @@ function HealthCard({ kind, icon, label }: HealthKind) {
   )
 }
 
-// ── Pipelines ─────────────────────────────────────────────────────────────────
+// ── Environment Pipeline (real data) ──────────────────────────────────────────
 
 type StageStatus = 'ready' | 'running' | 'pending' | 'failed'
 
-interface Stage { l: string; i: string; s: StageStatus }
-interface PipelineEnv { name: string; type: string; store: string; build: Stage[]; net: Stage[] }
+interface Stage { label: string; icon: string; status: StageStatus }
 
-const PIPELINES: PipelineEnv[] = [
-  {
-    name: 'environment-sample', type: 'dev', store: 'aws',
-    build: [
-      { l: 'GitRepository', i: 'ti-git-branch',  s: 'ready' },
-      { l: 'GitHubEvent',   i: 'ti-webhook',      s: 'ready' },
-      { l: 'Build',         i: 'ti-package',       s: 'running' },
-      { l: 'SupplyChain',   i: 'ti-shield-check', s: 'pending' },
-      { l: 'Package',       i: 'ti-box-multiple',  s: 'pending' },
-      { l: 'ServiceUnit',   i: 'ti-server',        s: 'pending' },
-      { l: 'Deployment',    i: 'ti-rocket',        s: 'pending' },
-    ],
-    net: [
-      { l: 'Route',  i: 'ti-route', s: 'ready' },
-      { l: 'Domain', i: 'ti-world', s: 'running' },
-    ],
-  },
-  {
-    name: 'dev-sandbox-001', type: 'dev', store: 'gcp',
-    build: [
-      { l: 'GitRepository', i: 'ti-git-branch',  s: 'ready' },
-      { l: 'GitHubEvent',   i: 'ti-webhook',      s: 'ready' },
-      { l: 'Build',         i: 'ti-package',       s: 'ready' },
-      { l: 'SupplyChain',   i: 'ti-shield-check', s: 'ready' },
-      { l: 'Package',       i: 'ti-box-multiple',  s: 'ready' },
-      { l: 'ServiceUnit',   i: 'ti-server',        s: 'running' },
-      { l: 'Deployment',    i: 'ti-rocket',        s: 'pending' },
-    ],
-    net: [
-      { l: 'Route',  i: 'ti-route', s: 'pending' },
-      { l: 'Domain', i: 'ti-world', s: 'pending' },
-    ],
-  },
-]
-
-const STATUS_CLS: Record<StageStatus, string> = {
-  ready:   'ps-ready',
-  running: 'ps-running',
-  failed:  'ps-failed',
-  pending: 'ps-pending',
+function getStageStatus(items: { phase: string }[]): StageStatus {
+  if (items.length === 0) return 'pending'
+  const phases = items.map(i => normalizePhase(i.phase))
+  if (phases.some(p => p === 'failed')) return 'failed'
+  if (phases.some(p => p === 'running')) return 'running'
+  if (phases.every(p => p === 'ready')) return 'ready'
+  return 'pending'
 }
 
-function PipelineStages({ stages }: { stages: Stage[] }) {
-  return (
-    <div className="pipeline-stages">
-      {stages.map((s, i) => (
-        <div key={s.l} className="ps">
-          <div className="ps-block">
-            <div className={`ps-icon ${STATUS_CLS[s.s]}`}>
-              <i className={`ti ${s.i}`} />
-              {s.s === 'running' && <div className="spinner" />}
-            </div>
-            <div className="ps-label">{s.l}</div>
-          </div>
-          {i < stages.length - 1 && (
-            <div className="ps-arrow"><i className="ti ti-chevron-right" /></div>
-          )}
-        </div>
-      ))}
+function EnvironmentPipeline({ env }: { env: { name: string; namespace: string; phase: string } }) {
+  // Fetch all related resources for this environment
+  const gitrepos    = useList('gitrepositories', env.namespace)
+  const githoevents = useList('githubevents', env.namespace)
+  const builds      = useList('builds', env.namespace)
+  const supplychains= useList('supplychains', env.namespace)
+  const packages    = useList('packages', env.namespace)
+  const serviceunits= useList('serviceunits', env.namespace)
+  const deployments = useList('deployments', env.namespace)
+  const routes      = useList('routes', env.namespace)
+  const domains     = useList('domains', env.namespace)
+
+  const loading = gitrepos.loading || githoevents.loading || builds.loading || 
+                  supplychains.loading || packages.loading || serviceunits.loading ||
+                  deployments.loading || routes.loading || domains.loading
+
+  const buildStages: Stage[] = [
+    { label: 'GitRepository', icon: 'ti-git-branch',  status: getStageStatus(gitrepos.data?.items ?? []) },
+    { label: 'GitHubEvent',   icon: 'ti-webhook',     status: getStageStatus(githoevents.data?.items ?? []) },
+    { label: 'Build',         icon: 'ti-package',     status: getStageStatus(builds.data?.items ?? []) },
+    { label: 'SupplyChain',   icon: 'ti-shield-check',status: getStageStatus(supplychains.data?.items ?? []) },
+    { label: 'Package',       icon: 'ti-box-multiple',status: getStageStatus(packages.data?.items ?? []) },
+    { label: 'ServiceUnit',   icon: 'ti-server',      status: getStageStatus(serviceunits.data?.items ?? []) },
+    { label: 'Deployment',    icon: 'ti-rocket',      status: getStageStatus(deployments.data?.items ?? []) },
+  ]
+
+  const netStages: Stage[] = [
+    { label: 'Route',  icon: 'ti-route', status: getStageStatus(routes.data?.items ?? []) },
+    { label: 'Domain', icon: 'ti-world', status: getStageStatus(domains.data?.items ?? []) },
+  ]
+
+  const STATUS_CLS: Record<StageStatus, string> = {
+    ready:   'ps-ready',
+    running: 'ps-running',
+    failed:  'ps-failed',
+    pending: 'ps-pending',
+  }
+
+  if (loading) return (
+    <div className="pipeline-card">
+      <div className="pipeline-hdr">
+        <i className="ti ti-box" style={{ color: 'var(--text2)' }} />
+        <span className="env-name-label">{env.name}</span>
+        <span className="tag tag-blue">{normalizePhase(env.phase)}</span>
+      </div>
+      <div className="pipeline-skel" />
     </div>
+  )
+
+  return (
+    <Link to={`/environments/${env.namespace}/${env.name}`} style={{ textDecoration: 'none' }}>
+      <div className="pipeline-card">
+        <div className="pipeline-hdr">
+          <i className="ti ti-box" style={{ color: 'var(--text2)' }} />
+          <span className="env-name-label">{env.name}</span>
+          <span className="tag tag-blue">{normalizePhase(env.phase)}</span>
+        </div>
+        <div className="pipeline-track-label">BUILD CHAIN</div>
+        <div className="pipeline-stages">
+          {buildStages.map((s, i) => (
+            <div key={s.label} className="ps">
+              <div className="ps-block">
+                <div className={`ps-icon ${STATUS_CLS[s.status]}`}>
+                  <i className={`ti ${s.icon}`} />
+                  {s.status === 'running' && <div className="spinner" />}
+                </div>
+                <div className="ps-label">{s.label}</div>
+              </div>
+              {i < buildStages.length - 1 && (
+                <div className="ps-arrow"><i className="ti ti-chevron-right" /></div>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="pipeline-track-label" style={{ marginTop: 10 }}>NETWORKING</div>
+        <div className="pipeline-stages">
+          {netStages.map((s, i) => (
+            <div key={s.label} className="ps">
+              <div className="ps-block">
+                <div className={`ps-icon ${STATUS_CLS[s.status]}`}>
+                  <i className={`ti ${s.icon}`} />
+                  {s.status === 'running' && <div className="spinner" />}
+                </div>
+                <div className="ps-label">{s.label}</div>
+              </div>
+              {i < netStages.length - 1 && (
+                <div className="ps-arrow"><i className="ti ti-chevron-right" /></div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </Link>
   )
 }
 
@@ -143,44 +188,42 @@ const QUICK_ACTIONS = [
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 
-export const Dashboard: FC = () => (
-  <div className="dashboard">
-    <div className="section-title">HEALTH</div>
-    <div className="health-grid">
-      {HEALTH_KINDS.map(h => <HealthCard key={h.kind} {...h} />)}
-    </div>
+export const Dashboard: FC = () => {
+  const { data: envsData, loading: envsLoading } = useList('environments')
+  const environments = envsData?.items ?? []
 
-    <div className="section-title" style={{ marginTop: 6 }}>ENVIRONMENT PIPELINES</div>
-    {PIPELINES.map(env => (
-      <div key={env.name} className="pipeline-card">
-        <div className="pipeline-hdr">
-          <i className="ti ti-box" style={{ color: 'var(--text2)' }} />
-          <span className="env-name-label">{env.name}</span>
-          <span className="tag tag-blue">{env.type}</span>
-          <span className="pipeline-meta">store:{env.store}</span>
-        </div>
-        <div className="pipeline-track-label">BUILD CHAIN</div>
-        <PipelineStages stages={env.build} />
-        <div className="pipeline-track-label" style={{ marginTop: 10 }}>NETWORKING</div>
-        <PipelineStages stages={env.net} />
+  return (
+    <div className="dashboard">
+      <div className="section-title">HEALTH</div>
+      <div className="health-grid">
+        {HEALTH_KINDS.map(h => <HealthCard key={h.kind} {...h} />)}
       </div>
-    ))}
 
-    <div className="section-title" style={{ marginTop: 6 }}>QUICK ACTIONS</div>
-    <div className="qa-grid">
-      {QUICK_ACTIONS.map(qa => (
-        <Link key={qa.label} to={qa.to} style={{ textDecoration: 'none' }}>
-          <div className="qa-card">
-            <div className="qa-icon" style={{ background: qa.bg, color: qa.c }}>
-              <i className={`ti ${qa.icon}`} />
+      <div className="section-title" style={{ marginTop: 6 }}>ENVIRONMENT PIPELINES</div>
+      {envsLoading ? (
+        <div className="pipeline-card"><div className="pipeline-skel" /></div>
+      ) : environments.length === 0 ? (
+        <div className="home-empty">No environments found</div>
+      ) : (
+        environments.map(env => <EnvironmentPipeline key={`${env.namespace}/${env.name}`} env={env} />))
+      }
+
+      <div className="section-title" style={{ marginTop: 6 }}>QUICK ACTIONS</div>
+      <div className="qa-grid">
+        {QUICK_ACTIONS.map(qa => (
+          <Link key={qa.label} to={qa.to} style={{ textDecoration: 'none' }}>
+            <div className="qa-card">
+              <div className="qa-icon" style={{ background: qa.bg, color: qa.c }}>
+                <i className={`ti ${qa.icon}`} />
+              </div>
+              <div>
+                <div className="qa-label">{qa.label}</div>
+                <div className="qa-sub">{qa.sub}</div>
+              </div>
             </div>
-            <div>
-              <div className="qa-label">{qa.label}</div>
-              <div className="qa-sub">{qa.sub}</div>
-            </div>
-          </div>
-        </Link>
-      ))}
+          </Link>
+        ))}
+      </div>
     </div>
-  </div>
-)
+  )
+}

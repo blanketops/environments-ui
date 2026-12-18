@@ -1,6 +1,7 @@
 import type { FC } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { CRStatus } from '../types'
+import { normalizePhase } from '../types'
 
 function computeAge(item: CRStatus): string {
   const t = item.conditions[0]?.lastTransitionTime
@@ -12,7 +13,7 @@ function computeAge(item: CRStatus): string {
   return `${Math.floor(diff / 86_400_000)}d`
 }
 
-export type SubVariant = 'text' | 'tag' | 'tag-amber' | 'tag-purple' | 'tag-green'
+export type SubVariant = 'text' | 'tag' | 'tag-amber' | 'tag-purple' | 'tag-green' | 'tag-blue'
 
 export interface SubItem {
   value: string
@@ -20,13 +21,12 @@ export interface SubItem {
 }
 
 interface Props {
+  kind: string
   title: string
   items: CRStatus[]
   loading?: boolean
   error?: string | null
   createPath?: string
-  selected: CRStatus | null
-  onSelect: (item: CRStatus) => void
   getSubItems?: (item: CRStatus) => SubItem[]
 }
 
@@ -34,14 +34,44 @@ function TagEl({ item }: { item: SubItem }) {
   if (!item.variant || item.variant === 'text') {
     return <span className="row-sub-item">{item.value}</span>
   }
-  const cls = item.variant === 'tag' ? 'tag tag-blue' : `tag tag-${item.variant.replace('tag-', '')}`
+  const cls = item.variant.startsWith('tag-')
+    ? `tag ${item.variant}`
+    : `tag tag-${item.variant}`
   return <span className={cls}>{item.value}</span>
 }
 
+/** Surface BlanketOps env labels as coloured chips. */
+function getEnvLabelChips(labels?: Record<string, string>): SubItem[] {
+  if (!labels) return []
+  const chips: SubItem[] = []
+  const envType = labels['environments.blanketops.dev/type']
+  const envName = labels['environments.blanketops.dev/name']
+  if (envType) {
+    const variant: SubVariant =
+      envType === 'prod' ? 'tag-amber'
+      : envType === 'staging' ? 'tag-purple'
+      : 'tag-green'
+    chips.push({ value: envType, variant })
+  }
+  if (envName) chips.push({ value: envName, variant: 'text' })
+  return chips
+}
+
+/** Live phase counts for card header pills. */
+function phaseCounts(items: CRStatus[]) {
+  const counts = { ready: 0, running: 0, failed: 0, pending: 0 }
+  for (const item of items) {
+    const p = normalizePhase(item.phase)
+    if (p in counts) counts[p as keyof typeof counts]++
+  }
+  return counts
+}
+
 export const ResourceList: FC<Props> = ({
-  title, items, loading, error, createPath, selected, onSelect, getSubItems,
+  kind, title, items, loading, error, createPath, getSubItems,
 }) => {
-  if (loading) return (
+  const nav = useNavigate()
+  if (loading && items.length === 0) return (
     <div className="card">
       <div className="card-hdr"><span className="card-title">{title}s</span></div>
       <div className="loading-state"><div className="spinner-lg" />loading {title}s…</div>
@@ -54,13 +84,28 @@ export const ResourceList: FC<Props> = ({
     </div>
   )
 
-  const phaseLower = (phase: string) => phase.toLowerCase()
+  const counts = phaseCounts(items)
 
   return (
     <div className="card">
       <div className="card-hdr">
         <span className="card-title">{title}s</span>
         <div className="card-hdr-actions">
+          {counts.running > 0 && (
+            <span className="phase-pill phase-pill--running">
+              <span className="dot dot-running" />{counts.running} running
+            </span>
+          )}
+          {counts.failed > 0 && (
+            <span className="phase-pill phase-pill--failed">
+              <span className="dot dot-failed" />{counts.failed} failed
+            </span>
+          )}
+          {counts.ready > 0 && (
+            <span className="phase-pill phase-pill--ready">
+              <span className="dot dot-ready" />{counts.ready} ready
+            </span>
+          )}
           <span className="total-badge">{items.length} total</span>
           {createPath && (
             <Link to={createPath} className="btn btn-primary">
@@ -70,6 +115,12 @@ export const ResourceList: FC<Props> = ({
         </div>
       </div>
 
+      {loading && items.length > 0 && (
+        <div className="tbar" style={{ height: 2 }}>
+          <div className="tbar-fill tbar-fill--active" />
+        </div>
+      )}
+
       {items.length === 0 ? (
         <div className="empty-state">
           no {title} CRs yet
@@ -77,25 +128,30 @@ export const ResourceList: FC<Props> = ({
         </div>
       ) : (
         items.map(item => {
-          const isSel = selected?.name === item.name
-          const sub   = getSubItems?.(item) ?? []
-          const phase = phaseLower(item.phase)
+          const phase  = normalizePhase(item.phase)
+          const sub    = getSubItems?.(item) ?? []
+          const labels = getEnvLabelChips(item.labels)
+          const labelValues = new Set(labels.map(l => l.value))
+          const allSub = [...labels, ...sub.filter(s => !labelValues.has(s.value))]
+          const age    = computeAge(item)
           return (
             <div
-              key={item.name}
-              className={`list-row${isSel ? ' selected' : ''}`}
-              onClick={() => onSelect(item)}
+              key={`${item.namespace}/${item.name}`}
+              className={`list-row list-row--${phase}`}
+              onClick={() => nav(`/${kind}/${item.namespace}/${item.name}`)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={e => e.key === 'Enter' && nav(`/${kind}/${item.namespace}/${item.name}`)}
             >
               <span className={`dot dot-${phase}`} />
               <div className="row-main">
                 <div className="row-name">{item.name}</div>
-                {sub.length > 0 && (
-                  <div className="row-sub">
-                    {sub.map((s, idx) => <TagEl key={idx} item={s} />)}
-                  </div>
-                )}
+                <div className="row-sub">
+                  <span className="row-ns">{item.namespace}</span>
+                  {allSub.map((s, idx) => <TagEl key={idx} item={s} />)}
+                </div>
               </div>
-              <span className="row-age">{computeAge(item)}</span>
+              <span className="row-age">{age}</span>
               <span className={`badge badge-${phase}`}>{phase}</span>
               <i className="ti ti-chevron-right row-chevron" />
             </div>

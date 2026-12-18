@@ -1,6 +1,7 @@
 import { useState, type FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { CRStatus } from '../types'
+import { normalizePhase } from '../types'
 import { toYaml } from './YamlBlock'
 import { KIND_GROUP, KIND_SINGULAR } from '../types'
 import type { Kind } from '../types'
@@ -59,8 +60,8 @@ export const DetailDrawer: FC<Props> = ({ item, onClose, onDelete }) => {
 
   if (!item) return null
 
-  const specFields = flattenSpec(item.spec)
-  const phaseLower = item.phase.toLowerCase()
+  const specFields = flattenSpec((item.spec as Record<string, unknown>)?.contract ?? item.spec)
+  const phaseLower = normalizePhase(item.phase)
   const isActive   = item.phase === 'Running' || item.phase === 'Failed'
 
   // item.kind is PascalCase ('Build') — use string, not Kind type
@@ -92,7 +93,7 @@ export const DetailDrawer: FC<Props> = ({ item, onClose, onDelete }) => {
   const handleClose = () => { onClose(); setConfirm(false) }
 
   return (
-    <div className="detail-panel open">
+    <div className="detail-panel">
       {/* Header */}
       <div className="detail-hdr">
         <div className="detail-hdr-left">

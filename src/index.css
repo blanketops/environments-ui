@@ -10,12 +10,12 @@
 /* ── BlanketOps — charcoal dark, crimson (#ef4444) primary, cyan (#22d3ee) signal.
    Only CSS variables — no component overrides. The component CSS already
    reads these vars; changing vars here is the only safe way to retheme. */
-[data-skin="blanketops"] {
-  --bg:    #000000;
-  --bg1:   #0f0f0f;
-  --bg2:   #161616;
-  --bg3:   #1e1e1e;
-  --chrome: #000000;
+html[data-skin="blanketops"] {
+  --bg:    #1b1b1d;
+  --bg1:   #242526;
+  --bg2:   #2e2e30;
+  --bg3:   #363638;
+  --chrome: #242526;
   --border:  rgba(255,255,255,.08);
   --border2: rgba(255,255,255,.16);
   --text:  #f0f0f0;
@@ -47,11 +47,11 @@
 /* Terminal — the original look; also the fallback when no skin is set. */
 :root,
 [data-skin="terminal"] {
-  --bg:  #000000;
-  --bg1: #0f0f0f;
-  --bg2: #161616;
-  --bg3: #1e1e1e;
-  --chrome: #000000;
+  --bg:  #1b1b1d;
+  --bg1: #242526;
+  --bg2: #2e2e30;
+  --bg3: #363638;
+  --chrome: #1b1b1d;
   --border:  #2a2a2a;
   --border2: #333333;
   --text:  #f0f0f0;
@@ -81,7 +81,7 @@
 }
 
 /* TailAdmin — tokens from the TailAdmin React template (Tailwind theme). */
-[data-skin="tailadmin"] {
+html[data-skin="tailadmin"] {
   --bg:  #f9fafb;             /* gray-50 */
   --bg1: #ffffff;
   --bg2: #ffffff;
@@ -113,7 +113,7 @@
   --dot-grid: transparent;
 }
 
-[data-skin="tailadmin"].dark {
+html[data-skin="tailadmin"].dark {
   --bg:  #000000;
   --bg1: #0f0f0f;
   --bg2: #000000;

@@ -29,6 +29,7 @@
     "@vitest/ui": "^5.0.5",
     "autoprefixer": "^10.7.0",
     "jsdom": "^31.0.1",
+    "playwright": "^1.66.1",
     "postcss": "^8.5.33",
     "tailwindcss": "^3.4.19",
     "typescript": "^7.0.2",

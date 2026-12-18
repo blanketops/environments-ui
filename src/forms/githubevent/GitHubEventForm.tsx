@@ -1,22 +1,39 @@
 import { useState, type FC } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Field, Input } from './shared/FormField'
-import { IconSelector } from './shared/IconSelector'
-import { TagInput } from './shared/TagInput'
-import { YamlPreview } from './shared/YamlPreview'
-import { client } from '../api/client'
+import { Field, Input } from '../shared/FormField'
+import { IconSelector } from '../shared/IconSelector'
+import { TagInput } from '../shared/TagInput'
+import { YamlPreview } from '../shared/YamlPreview'
+import { client } from '../../api/client'
 
-export const GitHubEventForm: FC = () => {
+interface GitHubEventFormProps {
+  mode?:     'create' | 'patch'
+  initialName?: string
+  initialValues?: {
+    primaryEvt?: string
+    extraEvents?: string[]
+    repoRef?: string
+    branches?: string[]
+    webhookSecret?: string
+  }
+}
+
+export const GitHubEventForm: FC<GitHubEventFormProps> = ({
+  mode          = 'create',
+  initialName   = '',
+  initialValues = {},
+}) => {
   const nav = useNavigate()
-  const [name,          setName]       = useState('')
+  const [name,          setName]       = useState(initialName)
   const [namespace,     setNs]         = useState('blanketops-environments')
-  const [primaryEvt,    setPrimaryEvt] = useState('push')
-  const [extraEvents,   setExtraEvents]= useState<string[]>([])
-  const [repoRef,       setRepoRef]    = useState('')
-  const [branches,      setBranches]   = useState<string[]>([])
-  const [webhookSecret, setWebhookSecret] = useState('')
+  const [primaryEvt,    setPrimaryEvt] = useState(initialValues.primaryEvt ?? 'push')
+  const [extraEvents,   setExtraEvents] = useState<string[]>(initialValues.extraEvents ?? [])
+  const [repoRef,       setRepoRef]    = useState(initialValues.repoRef ?? '')
+  const [branches,      setBranches]   = useState<string[]>(initialValues.branches ?? [])
+  const [webhookSecret, setWebhookSecret] = useState(initialValues.webhookSecret ?? '')
   const [error,         setError]      = useState<string | null>(null)
   const [saving,        setSaving]     = useState(false)
+  const isPatch      = mode === 'patch'
 
   const allEvents = [primaryEvt, ...extraEvents.filter(e => e !== primaryEvt)]
 
@@ -29,13 +46,21 @@ export const GitHubEventForm: FC = () => {
       ...(branches.length ? { filters: { branches } } : {}),
       ...(webhookSecret ? { webhook: { secretRef: { name: webhookSecret, key: 'secret' } } } : {}),
     },
+    ...(isPatch ? {} : {}),
   }
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true); setError(null)
     try {
-      await client('githubevents').create({ metadata: { name, namespace }, spec })
+      if (isPatch) {
+        // Patch: send only spec; name/namespace stay immutable
+        await client('githubevents').patch(initialName, { spec: spec.contract }, 'blanketops-environments')
+      } else {
+        // Create: full metadata + spec
+        await client('githubevents').create({ metadata: { name, namespace }, spec })
+      }
       nav('/githubevents')
     } catch (err) { setError(String(err)) }
     finally { setSaving(false) }

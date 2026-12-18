@@ -1,24 +1,41 @@
 import { useState, type FC } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Field, Input } from './shared/FormField'
-import { IconSelector } from './shared/IconSelector'
-import { TagInput } from './shared/TagInput'
-import { ToggleField } from './shared/ToggleField'
-import { YamlPreview } from './shared/YamlPreview'
-import { client } from '../api/client'
+import { Field, Input } from '../shared/FormField'
+import { IconSelector } from '../shared/IconSelector'
+import { TagInput } from '../shared/TagInput'
+import { ToggleField } from '../shared/ToggleField'
+import { YamlPreview } from '../shared/YamlPreview'
+import { client } from '../../api/client'
 
-export const DeploymentForm: FC = () => {
+interface DeploymentFormProps {
+  mode?:     'create' | 'patch'
+  initialName?: string
+  initialValues?: {
+    strategy?: string
+    serviceUnits?: string[]
+    manifestsRepo?: { url?: string; path?: string }
+    branch?: string
+    imageAuto?: boolean
+  }
+}
+
+export const DeploymentForm: FC<DeploymentFormProps> = ({
+  mode          = 'create',
+  initialName   = '',
+  initialValues = {},
+}) => {
   const nav = useNavigate()
-  const [name,          setName]         = useState('')
-  const [namespace,     setNs]           = useState('blanketops-environments')
-  const [strategy,      setStrategy]     = useState('Rolling')
-  const [serviceUnits,  setServiceUnits] = useState<string[]>([])
-  const [manifestsRepo, setManifestsRepo]= useState('')
-  const [manifestsPath, setManifestsPath]= useState('./overlays/dev')
-  const [branch,        setBranch]       = useState('main')
-  const [imageAuto,     setImageAuto]    = useState(true)
-  const [error,         setError]        = useState<string | null>(null)
-  const [saving,        setSaving]       = useState(false)
+  const [name,           setName]         = useState(initialName)
+  const [namespace,      setNs]           = useState('blanketops-environments')
+  const [strategy,       setStrategy]     = useState(initialValues.strategy ?? 'Rolling')
+  const [serviceUnits,   setServiceUnits] = useState<string[]>(initialValues.serviceUnits ?? [])
+  const [manifestsRepo,  setManifestsRepo] = useState(initialValues.manifestsRepo?.url ?? '')
+  const [manifestsPath,  setManifestsPath] = useState(initialValues.manifestsRepo?.path ?? './overlays/dev')
+  const [branch,         setBranch]       = useState(initialValues.branch ?? 'main')
+  const [imageAuto,      setImageAuto]    = useState(initialValues.imageAuto ?? true)
+  const [error,          setError]        = useState<string | null>(null)
+  const [saving,         setSaving]       = useState(false)
+  const isPatch         = mode === 'patch'
 
   const spec = {
     contract: {
@@ -34,7 +51,13 @@ export const DeploymentForm: FC = () => {
     e.preventDefault()
     setSaving(true); setError(null)
     try {
-      await client('deployments').create({ metadata: { name, namespace }, spec })
+      if (isPatch) {
+        // Patch: send only spec; name/namespace stay immutable
+        await client('deployments').patch(initialName, { spec }, 'blanketops-environments')
+      } else {
+        // Create: full metadata + spec
+        await client('deployments').create({ metadata: { name, namespace }, spec })
+      }
       nav('/deployments')
     } catch (err) { setError(String(err)) }
     finally { setSaving(false) }

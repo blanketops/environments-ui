@@ -1,24 +1,43 @@
 import { useState, type FC } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Field, Input } from './shared/FormField'
-import { IconSelector } from './shared/IconSelector'
-import { ToggleField } from './shared/ToggleField'
-import { YamlPreview } from './shared/YamlPreview'
-import { client } from '../api/client'
+import { Field, Input } from '../shared/FormField'
+import { IconSelector } from '../shared/IconSelector'
+import { ToggleField } from '../shared/ToggleField'
+import { YamlPreview } from '../shared/YamlPreview'
+import { client } from '../../api/client'
 
-export const RouteForm: FC = () => {
+interface RouteFormProps {
+  mode?:     'create' | 'patch'
+  initialName?: string
+  initialValues?: {
+    host?: string
+    path?: string
+    runtime?: string
+    suRef?: string
+    tlsEnabled?: boolean
+    issuerStrategy?: string
+    domainRef?: string
+  }
+}
+
+export const RouteForm: FC<RouteFormProps> = ({
+  mode          = 'create',
+  initialName   = '',
+  initialValues = {},
+}) => {
   const nav = useNavigate()
-  const [name,          setName]         = useState('')
-  const [namespace,     setNs]           = useState('blanketops-environments')
-  const [host,          setHost]         = useState('')
-  const [path,          setPath]         = useState('/')
-  const [runtime,       setRuntime]      = useState('kubernetes.io/container-runtime')
-  const [suRef,         setSuRef]        = useState('')
-  const [tlsEnabled,    setTlsEnabled]   = useState(true)
-  const [issuerStrategy,setIssuer]       = useState('platform')
-  const [domainRef,     setDomainRef]    = useState('')
-  const [error,         setError]        = useState<string | null>(null)
-  const [saving,        setSaving]       = useState(false)
+  const [name,       setName]         = useState(initialName)
+  const [namespace,  setNs]           = useState('blanketops-environments')
+  const [host,       setHost]         = useState(initialValues.host ?? '')
+  const [path,       setPath]         = useState(initialValues.path ?? '/')
+  const [runtime,    setRuntime]      = useState(initialValues.runtime ?? 'kubernetes.io/container-runtime')
+  const [suRef,      setSuRef]        = useState(initialValues.suRef ?? '')
+  const [tlsEnabled, setTlsEnabled]   = useState(initialValues.tlsEnabled ?? true)
+  const [issuer,     setIssuer]       = useState(initialValues.issuerStrategy ?? 'platform')
+  const [domainRef,  setDomainRef]    = useState(initialValues.domainRef ?? '')
+  const [error,      setError]        = useState<string | null>(null)
+  const [saving,     setSaving]       = useState(false)
+  const isPatch     = mode === 'patch'
 
   const spec = {
     host,
@@ -27,15 +46,22 @@ export const RouteForm: FC = () => {
     runtime,
     ...(suRef ? { serviceUnitRef: { name: suRef } } : {}),
     tlsEnabled,
-    issuerStrategy,
+    issuerStrategy: issuer,
     ...(domainRef ? { domainRef: { name: domainRef } } : {}),
+    ...(isPatch ? {} : {}),
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true); setError(null)
     try {
-      await client('routes').create({ metadata: { name, namespace }, spec })
+      if (isPatch) {
+        // Patch: send only spec; name/namespace stay immutable
+        await client('routes').patch(initialName, { spec }, 'blanketops-environments')
+      } else {
+        // Create: full metadata + spec
+        await client('routes').create({ metadata: { name, namespace }, spec })
+      }
       nav('/routes')
     } catch (err) { setError(String(err)) }
     finally { setSaving(false) }
@@ -82,7 +108,7 @@ export const RouteForm: FC = () => {
           <div className="form-sec"><span className="form-sec-title">TLS</span><div className="form-sec-line" /></div>
           <ToggleField value={tlsEnabled} onChange={setTlsEnabled} label="enable TLS"
             sub="cert-manager via ClusterIssuer or namespaced Issuer" />
-          <IconSelector cols={2} value={issuerStrategy} onChange={setIssuer} options={[
+          <IconSelector cols={2} value={issuer} onChange={setIssuer} options={[
             { value: 'platform', icon: 'ti-shield',      label: 'platform', sub: 'Wildcard cert via ClusterIssuer + cloudflared. Recommended.' },
             { value: 'custom',   icon: 'ti-certificate', label: 'custom',   sub: 'Per-tenant Issuer via HTTP01 ACME challenge.' },
           ]} />

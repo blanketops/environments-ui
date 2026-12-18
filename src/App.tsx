@@ -5,35 +5,38 @@ import { Dashboard } from './pages/Dashboard'
 import { ResourceDetail } from './pages/ResourceDetail'
 
 // Environments group
-import { EnvironmentList }   from './pages/environments/EnvironmentList'
-import { BuildList }          from './pages/environments/BuildList'
-import { PackageList }        from './pages/environments/PackageList'
-import { ServiceUnitList }    from './pages/environments/ServiceUnitList'
-import { DeploymentList }     from './pages/environments/DeploymentList'
+import { EnvironmentList } from './forms/environment/EnvironmentList'
+import { ServiceUnitList } from './forms/serviceunit/ServiceUnitList'
+import { DeploymentList } from './forms/deployment/DeploymentList'
 
 // Dependencies
-import { DependenciesList }   from './pages/dependencies/DependenciesList'
+import { DependenciesList } from './forms/dependencies/DependenciesList'
 
 // Sources
-import { GitRepositoryList }  from './pages/sources/GitRepositoryList'
+import { GitRepositoryList } from './forms/gitrepository/GitRepositoryList'
+
+// Builds
+import { BuildList } from './forms/build/BuildList'
+import { BuildForm } from './forms/build/BuildCreate'
 
 // Events
-import { GitHubEventList }    from './pages/events/GitHubEventList'
+// import { GitHubEventList } from './src/forms/githubevent/GitHubEventList'
 
 // Networking
-import { RouteList }          from './pages/networking/RouteList'
-import { DomainList }         from './pages/networking/DomainList'
+import { RouteList } from './forms/route/RouteList'
+import { DomainList } from './forms/domain/DomainList'
 
 // Create forms — existing
-import { EnvironmentForm }    from './forms/EnvironmentForm'
-import { BuildForm }          from './forms/BuildForm'
-import { PackageForm }        from './forms/PackageForm'
-import { ServiceUnitForm }    from './forms/ServiceUnitForm'
-import { DeploymentForm }     from './forms/DeploymentForm'
-import { GitRepositoryForm }  from './forms/GitRepositoryForm'
-import { GitHubEventForm }    from './forms/GitHubEventForm'
-import { RouteForm }          from './forms/RouteForm'
-import { DomainForm }         from './forms/DomainForm'
+import { EnvironmentForm } from './forms/environment/EnvironmentForm'
+// import { BuildForm }          from './forms/BuildForm'
+// import { PackageForm }        from './forms/PackageForm'
+import { ServiceUnitForm } from './forms/serviceunit/ServiceUnitForm'
+import { DeploymentForm } from './forms/deployment/DeploymentForm'
+import { GitRepositoryForm } from './forms/gitrepository/GitRepositoryForm'
+import { GitHubEventForm } from './forms/githubevent/GitHubEventForm'
+import { RouteForm } from './forms/route/RouteForm'
+import { DomainForm } from './forms/domain/DomainForm'
+//import { GitHubWebhookForm } from "./forms/GitHubWebhookForm"
 
 export default function App() {
   return (
@@ -48,14 +51,22 @@ export default function App() {
           <Route path="/environments/new"                    element={<EnvironmentForm />} />
           <Route path="/environments/:namespace/:name"       element={<ResourceDetail kind="environments" />} />
           <Route path="/environments/:namespace/:name/patch" element={<EnvironmentForm />} />
-          <Route path="/builds"                              element={<BuildList />} />
-          <Route path="/builds/new"                          element={<BuildForm />} />
-          <Route path="/builds/:namespace/:name"             element={<ResourceDetail kind="builds" />} />
-          <Route path="/builds/:namespace/:name/patch"       element={<BuildForm />} />
-          <Route path="/packages"                            element={<PackageList />} />
-          <Route path="/packages/new"                        element={<PackageForm />} />
+          <Route path="/serviceunits/:namespace/:name/patch" element={<ServiceUnitForm />} />
+          <Route path="/deployments/:namespace/:name/patch" element={<DeploymentForm />} />
+          <Route path="/routes/:namespace/:name/patch" element={<RouteForm />} />
+          <Route path="/domains/:namespace/:name/patch" element={<DomainForm />} />
+          <Route path="/gitrepositories/:namespace/:name/patch" element={<GitRepositoryForm />} />
+          <Route path="/githubevents/:namespace/:name/patch" element={<GitHubEventForm />} />
+
+          {/* Builds */}
+          <Route path="/builds"                        element={<BuildList />} />
+          <Route path="/builds/new"                    element={<BuildForm />} />
+          <Route path="/builds/:namespace/:name"       element={<ResourceDetail kind="builds" />} />
+          <Route path="/builds/:namespace/:name/patch" element={<BuildForm mode="patch" />} />
+          {/* <Route path="/packages"                            element={<PackageList />} />
+          <Route path="/packages/new"                        element={<PackageForm />} /> */}
           <Route path="/packages/:namespace/:name"           element={<ResourceDetail kind="packages" />} />
-          <Route path="/packages/:namespace/:name/patch"     element={<PackageForm />} />
+          {/* <Route path="/packages/:namespace/:name/patch" element={<PackageForm mode="patch" />} /> */}
           <Route path="/serviceunits"                        element={<ServiceUnitList />} />
           <Route path="/serviceunits/new"                    element={<ServiceUnitForm />} />
           <Route path="/serviceunits/:namespace/:name"       element={<ResourceDetail kind="serviceunits" />} />
@@ -81,7 +92,7 @@ export default function App() {
           <Route path="/gitrepositories/:namespace/:name"   element={<ResourceDetail kind="gitrepositories" />} />
 
           {/* Events */}
-          <Route path="/githubevents"                   element={<GitHubEventList />} />
+          {/* <Route path="/githubevents"                   element={<GitHubEventList />} /> */}
           <Route path="/githubevents/new"               element={<GitHubEventForm />} />
           <Route path="/githubevents/:namespace/:name"  element={<ResourceDetail kind="githubevents" />} />
         </Routes>

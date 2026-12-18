@@ -10,7 +10,6 @@ const RESOURCE_GROUPS = [
     title: 'BUILD PIPELINE',
     items: [
       { icon: 'ti-box',          kind: 'Environment',  to: '/environments/new',   desc: 'Root CR — namespace, secret store, env type' },
-      { icon: 'ti-package',      kind: 'Build',         to: '/builds/new',         desc: 'Shipwright — kaniko, buildpacks, buildah' },
       { icon: 'ti-box-multiple', kind: 'Package',       to: '/packages/new',       desc: 'kapp-diff + kustomize state repo reconciliation' },
       { icon: 'ti-server',       kind: 'ServiceUnit',   to: '/serviceunits/new',   desc: 'Runtime unit — image, port, env, size' },
       { icon: 'ti-rocket',       kind: 'Deployment',    to: '/deployments/new',    desc: 'FluxCD overlay — rolling, blue-green, canary' },

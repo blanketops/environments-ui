@@ -1,48 +1,48 @@
 import { useState, type FC } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Field, Input } from './shared/FormField'
-import { IconSelector } from './shared/IconSelector'
-import { TagInput } from './shared/TagInput'
-import { YamlPreview } from './shared/YamlPreview'
-import { buildsClient } from '../api/client'
-import { useConnectivity } from '../hooks/useConnectivity'
+import { Field, Input } from './../shared/FormField'
+import { IconSelector } from './../shared/IconSelector'
+import { TagInput } from './../shared/TagInput'
+import { YamlPreview } from './../shared/YamlPreview'
+import { buildsClient } from '../../api/client'
+import { useConnectivity } from '../../hooks/useConnectivity'
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 interface BuildFormProps {
-  mode?:             'create' | 'patch'
-  initialName?:      string
+  mode?: 'create' | 'patch'
+  initialName?: string
   initialNamespace?: string
   initialValues?: {
-    strategy?:    string
-    image?:       string
-    sourceUrl?:   string
-    revision?:    string
+    strategy?: string
+    image?: string
+    sourceUrl?: string
+    revision?: string
     cloneSecret?: string
-    buildArgs?:   string[]
+    buildArgs?: string[]
   }
 }
 
 export const BuildForm: FC<BuildFormProps> = ({
-  mode           = 'create',
-  initialName    = '',
+  mode = 'create',
+  initialName = '',
   initialNamespace = 'blanketops-environments',
-  initialValues  = {},
+  initialValues = {},
 }) => {
   const nav = useNavigate()
   const { health } = useConnectivity()
-  const connected  = health?.connected ?? false
-  const isPatch    = mode === 'patch'
+  const connected = health?.connected ?? false
+  const isPatch = mode === 'patch'
 
-  const [name,        setName]       = useState(initialName)
-  const [namespace,   setNs]         = useState(initialNamespace)
-  const [strategy,    setStrategy]   = useState(initialValues.strategy    ?? 'kaniko')
-  const [image,       setImage]      = useState(initialValues.image       ?? '')
-  const [sourceUrl,   setSrcUrl]     = useState(initialValues.sourceUrl   ?? '')
-  const [revision,    setRevision]   = useState(initialValues.revision    ?? 'main')
-  const [cloneSecret, setCloneSecret]= useState(initialValues.cloneSecret ?? '')
-  const [buildArgs,   setBuildArgs]  = useState<string[]>(initialValues.buildArgs ?? [])
-  const [error,       setError]      = useState<string | null>(null)
-  const [saving,      setSaving]     = useState(false)
+  const [name, setName] = useState(initialName)
+  const [namespace, setNs] = useState(initialNamespace)
+  const [strategy, setStrategy] = useState(initialValues.strategy ?? 'kaniko')
+  const [image, setImage] = useState(initialValues.image ?? '')
+  const [sourceUrl, setSrcUrl] = useState(initialValues.sourceUrl ?? '')
+  const [revision, setRevision] = useState(initialValues.revision ?? 'main')
+  const [cloneSecret, setCloneSecret] = useState(initialValues.cloneSecret ?? '')
+  const [buildArgs, setBuildArgs] = useState<string[]>(initialValues.buildArgs ?? [])
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
 
   const spec = {
     contract: {
@@ -143,9 +143,9 @@ export const BuildForm: FC<BuildFormProps> = ({
               value={strategy}
               onChange={setStrategy}
               options={[
-                { value: 'kaniko',                          icon: 'ti-hammer', label: 'kaniko',     sub: 'Dockerfile-based, daemonless' },
-                { value: 'buildpacks-v3',                   icon: 'ti-layers', label: 'buildpacks', sub: 'CNB, no Dockerfile needed' },
-                { value: 'buildah-shipwright-managed-push', icon: 'ti-box',    label: 'buildah',    sub: 'OCI-native, full Dockerfile' },
+                { value: 'kaniko', icon: 'ti-hammer', label: 'kaniko', sub: 'Dockerfile-based, daemonless' },
+                { value: 'buildpacks-v3', icon: 'ti-layers', label: 'buildpacks', sub: 'CNB, no Dockerfile needed' },
+                { value: 'buildah-shipwright-managed-push', icon: 'ti-box', label: 'buildah', sub: 'OCI-native, full Dockerfile' },
               ]}
             />
 
@@ -203,8 +203,8 @@ export const BuildForm: FC<BuildFormProps> = ({
           <div className="form-yaml-panel">
             <YamlPreview value={{
               apiVersion: 'environments.blanketops.dev/v1alpha1',
-              kind:       'Build',
-              metadata:   { name, namespace },
+              kind: 'Build',
+              metadata: { name, namespace },
               spec,
             }} />
           </div>

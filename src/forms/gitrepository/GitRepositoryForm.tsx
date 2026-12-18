@@ -1,21 +1,38 @@
 import { useState, type FC } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Field, Input } from './shared/FormField'
-import { IconSelector } from './shared/IconSelector'
-import { YamlPreview } from './shared/YamlPreview'
-import { client } from '../api/client'
+import { Field, Input } from '../shared/FormField'
+import { IconSelector } from '../shared/IconSelector'
+import { YamlPreview } from '../shared/YamlPreview'
+import { client } from '../../api/client'
 
-export const GitRepositoryForm: FC = () => {
+interface GitRepositoryFormProps {
+  mode?:     'create' | 'patch'
+  initialName?: string
+  initialValues?: {
+    url?: string
+    branch?: string
+    secretRef?: string
+    hookUrl?: string
+    interval?: string
+  }
+}
+
+export const GitRepositoryForm: FC<GitRepositoryFormProps> = ({
+  mode          = 'create',
+  initialName   = '',
+  initialValues = {},
+}) => {
   const nav = useNavigate()
-  const [name,       setName]      = useState('')
-  const [namespace,  setNs]        = useState('blanketops-environments')
-  const [url,        setUrl]       = useState('')
-  const [branch,     setBranch]    = useState('main')
-  const [secretRef,  setSecretRef] = useState('')
-  const [hookUrl,    setHookUrl]   = useState('')
-  const [interval,   setInterval]  = useState('1m')
-  const [error,      setError]     = useState<string | null>(null)
-  const [saving,     setSaving]    = useState(false)
+  const [name,       setName]        = useState(initialName)
+  const [namespace,  setNs]          = useState('blanketops-environments')
+  const [url,        setUrl]         = useState(initialValues.url ?? '')
+  const [branch,     setBranch]      = useState(initialValues.branch ?? 'main')
+  const [secretRef,  setSecretRef]   = useState(initialValues.secretRef ?? '')
+  const [hookUrl,    setHookUrl]     = useState(initialValues.hookUrl ?? '')
+  const [interval,   setInterval]    = useState(initialValues.interval ?? '1m')
+  const [error,      setError]       = useState<string | null>(null)
+  const [saving,     setSaving]      = useState(false)
+  const isPatch     = mode === 'patch'
 
   const spec = {
     contract: {
@@ -27,6 +44,7 @@ export const GitRepositoryForm: FC = () => {
       },
       ...(hookUrl ? { hookUrl } : {}),
       webhooks: [{ events: ['push', 'pull_request'] }],
+      ...(isPatch ? {} : {}),
     },
   }
 
@@ -34,7 +52,13 @@ export const GitRepositoryForm: FC = () => {
     e.preventDefault()
     setSaving(true); setError(null)
     try {
-      await client('gitrepositories').create({ metadata: { name, namespace }, spec })
+      if (isPatch) {
+        // Patch: send only spec; name/namespace stay immutable
+        await client('gitrepositories').patch(initialName, { spec: spec.contract }, 'blanketops-environments')
+      } else {
+        // Create: full metadata + spec
+        await client('gitrepositories').create({ metadata: { name, namespace }, spec })
+      }
       nav('/gitrepositories')
     } catch (err) { setError(String(err)) }
     finally { setSaving(false) }

@@ -1,22 +1,39 @@
 import { useState, type FC } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Field, Input } from './shared/FormField'
-import { IconSelector } from './shared/IconSelector'
-import { ToggleField } from './shared/ToggleField'
-import { YamlPreview } from './shared/YamlPreview'
-import { client } from '../api/client'
+import { Field, Input } from '../shared/FormField'
+import { IconSelector } from '../shared/IconSelector'
+import { ToggleField } from '../shared/ToggleField'
+import { YamlPreview } from '../shared/YamlPreview'
+import { client } from '../../api/client'
 
-export const DomainForm: FC = () => {
+interface DomainFormProps {
+  mode?:     'create' | 'patch'
+  initialName?: string
+  initialValues?: {
+    host?: string
+    tlsStrategy?: string
+    mtls?: boolean
+    renewBefore?: string
+    tunnelId?: string
+  }
+}
+
+export const DomainForm: FC<DomainFormProps> = ({
+  mode          = 'create',
+  initialName   = '',
+  initialValues = {},
+}) => {
   const nav = useNavigate()
-  const [name,        setName]       = useState('')
-  const [namespace,   setNs]         = useState('blanketops-environments')
-  const [host,        setHost]       = useState('')
-  const [tlsStrategy, setTlsStrategy]= useState('platform')
-  const [mtls,        setMtls]       = useState(false)
-  const [renewBefore, setRenewBefore]= useState('720h')
-  const [tunnelId,    setTunnelId]   = useState('')
-  const [error,       setError]      = useState<string | null>(null)
-  const [saving,      setSaving]     = useState(false)
+  const [name,       setName]        = useState(initialName)
+  const [namespace,  setNs]          = useState('blanketops-environments')
+  const [host,       setHost]        = useState(initialValues.host ?? '')
+  const [tlsStrategy, setTlsStrategy] = useState(initialValues.tlsStrategy ?? 'platform')
+  const [mtls,       setMtls]        = useState(initialValues.mtls ?? false)
+  const [renewBefore, setRenewBefore] = useState(initialValues.renewBefore ?? '720h')
+  const [tunnelId,   setTunnelId]    = useState(initialValues.tunnelId ?? '')
+  const [error,      setError]       = useState<string | null>(null)
+  const [saving,     setSaving]      = useState(false)
+  const isPatch     = mode === 'patch'
 
   const spec = {
     host,
@@ -24,13 +41,20 @@ export const DomainForm: FC = () => {
     mtls: { enforced: mtls },
     renewBefore,
     ...(tunnelId ? { cloudflaredTunnelId: tunnelId } : {}),
+    ...(isPatch ? {} : {}),
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true); setError(null)
     try {
-      await client('domains').create({ metadata: { name, namespace }, spec })
+      if (isPatch) {
+        // Patch: send only spec; name/namespace stay immutable
+        await client('domains').patch(initialName, { spec }, 'blanketops-environments')
+      } else {
+        // Create: full metadata + spec
+        await client('domains').create({ metadata: { name, namespace }, spec })
+      }
       nav('/domains')
     } catch (err) { setError(String(err)) }
     finally { setSaving(false) }

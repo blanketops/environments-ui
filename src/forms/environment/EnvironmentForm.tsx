@@ -1,24 +1,39 @@
 import { useState, type FC } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Field, Input } from './shared/FormField'
-import { IconSelector } from './shared/IconSelector'
-import { TagInput } from './shared/TagInput'
-import { YamlPreview } from './shared/YamlPreview'
-import { client } from '../api/client'
+import { Field, Input } from '../shared/FormField'
+import { IconSelector } from '../shared/IconSelector'
+import { TagInput } from '../shared/TagInput'
+import { YamlPreview } from '../shared/YamlPreview'
+import { client } from '../../api/client'
 
-export const EnvironmentForm: FC = () => {
+interface EnvironmentFormProps {
+  mode?:     'create' | 'patch'
+  initialName?: string
+  initialValues?: {
+    secretStore?: { name?: string; provider?: string }
+    labels?: string[]
+  }
+}
+
+export const EnvironmentForm: FC<EnvironmentFormProps> = ({
+  mode          = 'create',
+  initialName   = '',
+  initialValues = {},
+}) => {
   const nav = useNavigate()
-  const [name,     setName]     = useState('')
-  const [namespace,setNs]       = useState('blanketops-environments')
-  const [provider, setProvider] = useState('aws')
-  const [ssName,   setSsName]   = useState('')
-  const [labels,   setLabels]   = useState<string[]>([])
-  const [error,    setError]    = useState<string | null>(null)
-  const [saving,   setSaving]   = useState(false)
+  const [name,       setName]        = useState(initialName)
+  const [namespace,  setNs]          = useState('blanketops-environments')
+  const [provider,   setProvider]    = useState('aws')
+  const [ssName,     setSsName]      = useState(initialValues.secretStore?.name ?? '')
+  const [labels,     setLabels]      = useState<string[]>(initialValues.labels ?? [])
+  const [error,      setError]       = useState<string | null>(null)
+  const [saving,     setSaving]      = useState(false)
+  const isPatch     = mode === 'patch'
 
   const spec = {
     contract: {
       secretStore: { name: ssName || undefined, provider },
+      ...(isPatch ? {} : { labels: Object.fromEntries(labels.map(l => l.split('=', 2))) }),
     },
   }
 
@@ -26,13 +41,19 @@ export const EnvironmentForm: FC = () => {
     e.preventDefault()
     setSaving(true); setError(null)
     try {
-      const labelMap = labels.length
-        ? Object.fromEntries(labels.map(l => l.split('=', 2) as [string, string]))
-        : undefined
-      await client('environments').create({
-        metadata: { name, namespace, ...(labelMap ? { labels: labelMap } : {}) },
-        spec,
-      })
+      if (isPatch) {
+        // Patch: send only spec; name/namespace stay immutable
+        await client('environments').patch(initialName, { spec }, 'blanketops-environments')
+      } else {
+        // Create: full metadata + spec
+        const labelMap = labels.length
+          ? Object.fromEntries(labels.map(l => l.split('=', 2) as [string, string]))
+          : undefined
+        await client('environments').create({
+          metadata: { name, namespace, ...(labelMap ? { labels: labelMap } : {}) },
+          spec,
+        })
+      }
       nav('/environments')
     } catch (err) { setError(String(err)) }
     finally { setSaving(false) }

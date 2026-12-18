@@ -35,8 +35,8 @@ export const SKINS: readonly Skin[] = [
   },
 ]
 
-export const DEFAULT_SKIN: SkinId = 'blanketops'
-export const DEFAULT_MODE: Mode = 'dark'
+export const DEFAULT_SKIN: SkinId = 'tailadmin'
+export const DEFAULT_MODE: Mode = 'light'
 
 export const SKIN_KEY = 'blanketops.skin'
 export const MODE_KEY = 'blanketops.mode'

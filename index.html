@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="blanketops">
+<html lang="en" data-skin="tailadmin">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,9 +10,9 @@
         try {
           var skin = localStorage.getItem('blanketops.skin');
           var mode = localStorage.getItem('blanketops.mode');
-          if (skin !== 'blanketops' && skin !== 'tailadmin' && skin !== 'terminal') skin = 'blanketops';
-          if (mode !== 'light' && mode !== 'dark') mode = 'dark';
-          if (skin === 'terminal' || skin === 'blanketops') mode = 'dark';
+          if (skin !== 'tailadmin' && skin !== 'terminal') skin = 'tailadmin';
+          if (mode !== 'light' && mode !== 'dark') mode = 'light';
+          if (skin === 'terminal') mode = 'dark';
           var root = document.documentElement;
           root.setAttribute('data-skin', skin);
           if (mode === 'dark') root.classList.add('dark');
